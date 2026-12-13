@@ -173,6 +173,43 @@ body.split .segrow{margin:4px 6px}
 .ftbl th:first-child,.ftbl td:first-child{text-align:left}
 .ftbl tr.est td{color:var(--dim);font-style:italic}
 .fnote{color:var(--faint);font-size:10.5px;padding:8px 4px;line-height:1.4}
+/* live watchlist */
+.wlhead{display:flex;align-items:center;padding:6px 10px 4px;gap:8px}
+.wlhead span{flex:1;font-size:11px;color:var(--faint)}
+.wlhead button{color:var(--acc);font-size:14px;font-weight:600}
+.tbl td.soon{color:#ffb74d;font-weight:600}
+.tbl td.na{color:var(--faint)}
+/* breadth dashboard */
+.bcard{margin:6px 8px 4px;padding:10px;border-radius:12px;background:var(--raise)}
+.adbar{height:8px;border-radius:4px;background:#ef5350;overflow:hidden}
+.adbar div{height:100%;background:#26a69a}
+.adrow{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:6px}
+.adrow span:nth-child(2){color:var(--dim);font-weight:500}
+.bstats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.bstats div{background:#0b0c0e;border-radius:9px;padding:6px 6px;text-align:center}
+.bstats i{display:block;font-style:normal;font-size:9.5px;color:var(--dim);font-weight:600}
+.bstats b{display:block;font-size:14px;margin-top:2px}
+.gt{width:100%;border-collapse:collapse;font-size:12.5px}
+.gt td{height:34px;padding:0 6px;border-bottom:1px solid #111215;white-space:nowrap}
+.gt td.n{max-width:150px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.gt td.r{text-align:right;width:1%}
+.gt th{font-size:10px;color:var(--faint);font-weight:600;text-align:right;padding:2px 6px}.gt th:first-child{text-align:left}
+.gt tr:active td{background:#14161a}
+.pbar{display:inline-block;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.bgrp em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint);font-weight:500;margin-left:6px}
+.morebtn{margin:6px 10px;height:32px;padding:0 12px;border-radius:9px;background:var(--raise);color:var(--acc);font-size:12px;font-weight:600}
+#brTf{margin:8px 8px 2px}
+/* earnings list */
+.elist{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
+.eday{position:sticky;top:0;z-index:2;background:#000;color:var(--dim);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:9px 12px 5px;border-bottom:1px solid var(--line)}
+.erow{display:flex;align-items:center;gap:8px;padding:0 12px;height:44px;border-bottom:1px solid #111215}
+.erow:active{background:#14161a}
+.erow b{width:62px;font-size:14px}.erow .c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:12px}
+.erow .m{font-size:12px;text-align:right;line-height:1.25}.erow .m i{display:block;font-style:normal;color:var(--faint);font-size:10.5px}
+.erow.mine b{color:#ffb74d}
+.etag{font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:4px;background:#1c1d21;color:var(--dim);margin-left:4px}
+.isf{flex:1;height:36px;display:flex;align-items:center;padding:0 10px;border-radius:8px;background:#000;border:1px solid var(--line);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slist button.tmp{border:1px dashed #555}
 /* breadth */
 .bscroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:12px}
 .bgrp{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:12px 12px 6px}
@@ -231,8 +268,6 @@ body.split .segrow{margin:4px 6px}
       <div class="top"><div class="logo"></div><div class="title">Watchlist</div></div>
       <div class="scroll" id="listScroll">
         <div id="wl"></div>
-        <div class="sect"><span>Live prices</span></div>
-        <div id="quotes"></div>
       </div>
     </section>
     <!-- SCREENER -->
@@ -395,15 +430,24 @@ function show(sym) {
   clearTimeout(show.t); show.t = setTimeout(warm, 700);
 }
 function wlIndex(sym) { const b = base(sym); return S.wl.findIndex((s) => base(s) === b); }
+/* ‹ › flick through the list you came from: a sector, a screen, earnings… or the watchlist */
+let flick = S.flick && Array.isArray(S.flick.syms) && S.flick.syms.length ? S.flick : null;
+function setFlick(name, syms) {
+  const was = flick && flick.name;
+  flick = name && syms && syms.length ? { name, syms: syms.slice(0, 300) } : null; S.flick = flick; save();
+  if (flick && was !== name) toast(`‹ › now flicks through ${name} (${flick.syms.length})`, 2200);
+}
+function listFor() { const b = base(curSym); return flick && flick.syms.some((s) => base(s) === b) ? flick.syms : S.wl; }
+function idxIn(list, sym) { const b = base(sym); return list.findIndex((s) => base(s) === b); }
 function warm() {
-  const want = new Set([curSym]), i = wlIndex(curSym), n = S.wl.length;
-  if (i >= 0 && n > 1) for (let d = 1; d <= KEEP; d++) { want.add(S.wl[(i + d) % n]); want.add(S.wl[(i - d + n) % n]); }
+  const L = listFor(), want = new Set([curSym]), i = idxIn(L, curSym), n = L.length;
+  if (i >= 0 && n > 1) for (let d = 1; d <= KEEP; d++) { want.add(L[(i + d) % n]); want.add(L[(i - d + n) % n]); }
   for (const [s, p] of pool) if (!want.has(s)) { p.remove(); pool.delete(s); }
   for (const s of want) if (!pool.has(s)) make(s);
 }
 function step(d) {
-  const n = S.wl.length; if (!n) return;
-  const i = wlIndex(curSym); show(S.wl[i < 0 ? 0 : (i + d + n) % n]);
+  const L = listFor(), n = L.length; if (!n) return;
+  const i = idxIn(L, curSym); show(L[i < 0 ? 0 : (i + d + n) % n]);
 }
 function renderBar() {
   $('#bar').innerHTML = IVS.map(([l, v]) => `<button class="chip ${v === S.iv ? 'on' : ''}" data-iv="${v}">${l}</button>`).join('') +
@@ -468,31 +512,69 @@ $('#fExit').onclick = () => setFocus(false);
 $('#fPrev').onclick = () => step(-1); $('#fNext').onclick = () => step(1);
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (!fsNow() && document.body.classList.contains('focus') && fsApi) setFocus(false); });
 
+/* ---------- instant launch: last results kept on the phone ---------- */
+const cget = (k) => { try { return JSON.parse(localStorage.getItem('ss:c:' + k) || 'null'); } catch (e) { return null; } };
+const cset = (k, v) => { try { localStorage.setItem('ss:c:' + k, JSON.stringify(v)); } catch (e) { /* storage full: skip */ } };
+const hhmm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const isVis = (v) => (S.split ? S.splitView === v : S.view === v);
+
 /* ---------- WATCHLIST ---------- */
+const WLCOLS = ['name', 'description', 'close', 'change', 'premarket_change', 'postmarket_change', 'earnings_release_next_date'];
+let wlData = cget('wl') || { at: 0, rows: {} }, wlBusy = false;
+async function wlLoad() {
+  if (wlBusy || !S.wl.length) return; wlBusy = true;
+  try {
+    const bare = S.wl.filter((x) => !x.includes(':')), pref = S.wl.filter((x) => x.includes(':'));
+    const US = ['NASDAQ', 'NYSE', 'AMEX', 'BATS', 'NYSEARCA'];
+    const jobs = [];
+    if (bare.length) jobs.push(scan('america', { markets: ['america'], symbols: { query: { types: ['stock', 'dr', 'fund'] }, tickers: [] },
+      filter: [{ left: 'name', operation: 'in_range', right: bare }], columns: WLCOLS, sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, bare.length * 3 + 10] }));
+    const pu = pref.filter((x) => US.includes(x.split(':')[0])), pg = pref.filter((x) => !US.includes(x.split(':')[0]));
+    if (pu.length) jobs.push(scan('america', { symbols: { tickers: pu }, columns: WLCOLS }));
+    if (pg.length) jobs.push(scan('global', { symbols: { tickers: pg }, columns: WLCOLS }));
+    const res = await Promise.allSettled(jobs), rows = {};
+    for (const r of res) if (r.status === 'fulfilled') for (const x of r.value.rows) { const k = pref.includes(x.s) ? x.s : base(x.s); if (!rows[k]) rows[k] = { s: x.s, ...x.d }; }
+    if (!res.some((r) => r.status === 'fulfilled')) throw res[0].reason;
+    wlData = { at: Date.now(), rows }; cset('wl', wlData); wlErr = '';
+  } catch (e) { wlErr = e.message; }
+  wlBusy = false; if (!$('#wl').classList.contains('editing')) renderWl();
+}
+let wlErr = '';
 function renderWl() {
   const ed = $('#wl').classList.contains('editing');
-  $('#wl').innerHTML = `<div class="sect"><span>Tap to chart</span><button id="edit">${ed ? 'Done' : 'Edit'}</button></div>` +
-    `<div class="tks">${S.wl.map((s, i) => `<div class="tk" data-s="${s}">${base(s)}${i ? `<button class="mv" data-mv="${i}">‹</button>` : ''}<button class="x" data-x="${i}">×</button></div>`).join('')}</div>` +
-    `<div class="addrow"><input id="add" placeholder="Ticker, e.g. TSLA or LSE:BARC" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="addb">Add</button></div>`;
-  markTks();
+  if (ed) {
+    $('#wl').innerHTML = `<div class="sect"><span>Edit watchlist</span><button id="edit">Done</button></div>` +
+      `<div class="tks">${S.wl.map((s, i) => `<div class="tk" data-s="${s}">${base(s)}${i ? `<button class="mv" data-mv="${i}">‹</button>` : ''}<button class="x" data-x="${i}">×</button></div>`).join('')}</div>` +
+      `<div class="addrow"><input id="add" placeholder="Ticker, e.g. TSLA or LSE:BARC" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="addb">Add</button></div>`;
+    return;
+  }
+  const now = Date.now() / 1000, cur = base(curSym);
+  const head = `<div class="wlhead"><span>${wlErr ? (wlData.at ? `<b class="dn">Couldn't update</b> · showing data from ${hhmm(wlData.at)}` : '<b class="dn">' + wlErr + '</b>') : wlData.at ? 'Updated ' + hhmm(wlData.at) + ' · Pre / Post = extended-hours move' : 'Loading…'}</span><button id="edit">Edit</button></div>`;
+  const body = S.wl.map((s) => {
+    const r = wlData.rows[s] || wlData.rows[base(s)] || {};
+    const e = r.earnings_release_next_date, soon = e && e - now < 7 * 86400 && e > now - 86400;
+    return `<tr data-s="${r.s || s}" class="${base(s) === cur ? 'cur' : ''}"><td>${base(s)}</td><td>${fmt(r.close, '$')}</td><td>${fmt(r.change, '%')}</td>` +
+      `<td class="${r.premarket_change == null ? 'na' : ''}">${fmt(r.premarket_change, '%')}</td><td class="${r.postmarket_change == null ? 'na' : ''}">${fmt(r.postmarket_change, '%')}</td>` +
+      `<td class="${soon ? 'soon' : 't'}">${e ? fmt(e, 'd') : '–'}</td></tr>`;
+  }).join('');
+  $('#wl').innerHTML = head + `<div class="tblwrap" style="overflow-x:auto"><table class="tbl"><thead><tr><th>Ticker</th><th>Last</th><th>Day %</th><th>Pre %</th><th>Post %</th><th>Earnings</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
-function markTks() { const b = base(curSym); document.querySelectorAll('.tk').forEach((r) => r.classList.toggle('sel', base(r.dataset.s) === b)); document.querySelectorAll('.bt').forEach((r) => r.classList.toggle('sel', r.dataset.s === curSym)); }
-let quotesFor = '';
-function renderQuotes() {   // TradingView's live price table for the same list
-  const key = S.wl.join(','); if (key === quotesFor) return; quotesFor = key;
-  $('#quotes').style.height = Math.max(260, 90 + S.wl.length * 42) + 'px';
-  embed($('#quotes'), 'market-quotes', { showSymbolLogo: false, largeChartUrl: LINK,
-    symbolsGroups: [{ name: 'Watchlist', symbols: S.wl.map((s) => ({ name: s, displayName: base(s) })) }] });
+function markTks() {
+  const b = base(curSym);
+  document.querySelectorAll('.tk').forEach((r) => r.classList.toggle('sel', base(r.dataset.s) === b));
+  document.querySelectorAll('.bt').forEach((r) => r.classList.toggle('sel', r.dataset.s === curSym));
+  document.querySelectorAll('#wl tr[data-s]').forEach((r) => r.classList.toggle('cur', base(r.dataset.s) === b));
 }
 function addSym() { const s = ($('#add').value || '').toUpperCase().trim(); if (s && !S.wl.includes(s)) { S.wl.push(s); save(); } renderWl(); const a = $('#add'); if (a) a.focus(); }
 $('#wl').addEventListener('click', (e) => {
   const t = e.target;
-  if (t.id === 'edit') { const was = $('#wl').classList.toggle('editing'); renderWl(); if (!was) { renderQuotes(); warm(); } return; }
+  if (t.id === 'edit') { const was = $('#wl').classList.toggle('editing'); renderWl(); if (!was) { wlLoad(); warm(); } return; }
   if (t.id === 'addb') return addSym();
   if (t.dataset.x != null) { S.wl.splice(+t.dataset.x, 1); save(); renderWl(); return; }
   if (t.dataset.mv != null) { const i = +t.dataset.mv; [S.wl[i - 1], S.wl[i]] = [S.wl[i], S.wl[i - 1]]; save(); renderWl(); return; }
-  const r = t.closest('.tk'); if (r && !$('#wl').classList.contains('editing')) { show(r.dataset.s); if (!S.split) go('chart'); }
+  const r = t.closest('tr[data-s]'); if (r) { setFlick(null); show(r.dataset.s); if (!S.split) go('chart'); }
 });
+setInterval(() => { if (isVis('list') && !document.hidden && !$('#wl').classList.contains('editing')) wlLoad(); }, 15e3);
 $('#wl').addEventListener('keydown', (e) => { if (e.target.id === 'add' && e.key === 'Enter') addSym(); });
 
 /* ---------- SCREENER / MARKETS / NEWS (built the first time each is opened) ---------- */
@@ -573,11 +655,13 @@ const DEF_SCREENS = [
 if (!Array.isArray(S.screens) || !S.screens.length) S.screens = JSON.parse(JSON.stringify(DEF_SCREENS));
 if (!S.scrActive) S.scrActive = S.screens[0].id;
 const scr = (() => {
-  let tvBuilt = {}, last = null, busy = false, timer = 0, started = false, cache = {};
-  const active = () => S.screens.find((x) => x.id === S.scrActive);
+  let tvBuilt = {}, last = null, seqN = 0, started = false, cache = {};
+  const active = () => (S.scrActive === 'tmp' ? S.tmpScreen : S.screens.find((x) => x.id === S.scrActive));
+  let autoFirst = false;
   function body(sc) {
     const filter = [{ left: 'exchange', operation: 'in_range', right: ['NASDAQ', 'NYSE', 'AMEX'] }];
     for (const f of sc.filters) {
+      if (f.op === 'is') { filter.push({ left: f.f, operation: 'equal', right: f.v }); continue; }
       if (VFILTERS[f.f]) { filter.push({ left: 'close', operation: f.op === '<' ? 'less' : 'greater', right: f.f === 'above50' ? 'SMA50' : 'SMA200' }); continue; }
       if (!FIELDS[f.f] || f.v === '' || f.v == null || isNaN(+f.v)) continue;
       const m = MULT[FIELDS[f.f][1]] || 1;
@@ -588,7 +672,8 @@ const scr = (() => {
       filter, columns: ['name', ...sc.cols], sort: { sortBy: sc.sort.f, sortOrder: sc.sort.dir }, range: [0, 150] };
   }
   function renderList() {
-    $('#scrList').innerHTML = S.screens.map((x) => `<button data-id="${x.id}" class="${x.id === S.scrActive ? 'on' : ''}">${x.name.replace(/</g, '')}</button>`).join('') +
+    if (S.scrActive === 'tmp' && !S.tmpScreen) S.scrActive = S.screens[0].id;
+    $('#scrList').innerHTML = (S.tmpScreen ? `<button data-id="tmp" class="tmp ${S.scrActive === 'tmp' ? 'on' : ''}">${S.tmpScreen.name.replace(/</g, '')}</button><button data-savetmp="1">Save</button><span class="sep2"></span>` : '') + S.screens.map((x) => `<button data-id="${x.id}" class="${x.id === S.scrActive ? 'on' : ''}">${x.name.replace(/</g, '')}</button>`).join('') +
       `<button data-new="1">＋</button><span class="sep2"></span><button data-id="tv" class="${S.scrActive === 'tv' ? 'on' : ''}">TradingView</button><button data-id="tvc" class="${S.scrActive === 'tvc' ? 'on' : ''}">Crypto</button>`;
     $('#scrEditBtn').style.display = $('#scrRun').style.display = S.scrActive.startsWith('tv') ? 'none' : '';
   }
@@ -612,41 +697,50 @@ const scr = (() => {
       last.rows.map((r) => `<tr data-s="${r.s}" class="${base(r.s) === b ? 'cur' : ''}"><td>${base(r.s)}</td>${cols.map((c) => { const u = (FIELDS[c] || [0, 'n'])[1]; return `<td class="${u === 't' ? 't' : ''}">${fmt(r.d[c], u)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
   }
   async function run(force) {
-    const sc = active(); if (!sc || busy) return;
+    const sc = active(); if (!sc) return; const my = ++seqN;
     const key = JSON.stringify(body(sc));
-    if (!force && cache[key] && Date.now() - cache[key].at < 60e3) { last = cache[key].res; renderTable(); stat(); return; }
-    busy = true; $('#scrStat').className = 'sstat'; $('#scrStat').textContent = 'Loading…';
+    if (!force && cache[key] && Date.now() - cache[key].at < 60e3) { last = cache[key].res; renderTable(); stat(); if (autoFirst && last.rows.length) { autoFirst = false; setFlick(sc.name, last.rows.map((r) => r.s)); show(last.rows[0].s); } return; }
+    if (!last) { const c = cget('scr:' + sc.id); if (c && c.res) { last = c.res; renderTable(); } }
+    $('#scrStat').className = 'sstat'; $('#scrStat').textContent = 'Loading…';
     try {
-      last = await scan('america', body(sc)); cache[key] = { at: Date.now(), res: last };
-      if (sc.id === S.scrActive) { renderTable(); stat(); }
+      const res = await scan('america', body(sc)); if (my !== seqN) return; last = res; cache[key] = { at: Date.now(), res: last };
+      cset('scr:' + sc.id, { at: Date.now(), res: last });
+      if (sc.id === S.scrActive) {
+        renderTable(); stat();
+        const syms = last.rows.map((r) => r.s);
+        if (autoFirst && syms.length) { autoFirst = false; setFlick(sc.name, syms); show(syms[0]); }
+        else if (flick && flick.name === sc.name) setFlick(sc.name, syms);
+      }
     } catch (e) {
+      if (my !== seqN) return;
       $('#scrStat').className = 'sstat err';
       $('#scrStat').textContent = e.blocked ? e.message + ' — use the TradingView chip for now.' : 'Error: ' + e.message;
     }
-    busy = false;
   }
   function stat() {
     const dropped = [...badF].filter((f) => FIELDS[f]).map((f) => FIELDS[f][0]);
     $('#scrStat').className = 'sstat';
     $('#scrStat').textContent = `${last.total.toLocaleString()} matches · showing ${last.rows.length} · ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` + (dropped.length ? ` · not available: ${dropped.join(', ')}` : '');
   }
-  function select(id) { S.scrActive = id; save(); renderList(); showPane(); if (!id.startsWith('tv')) { last = null; $('#scrTbl').innerHTML = ''; run(); } }
+  function select(id, first) { S.scrActive = id; autoFirst = !!first; save(); renderList(); showPane(); if (!id.startsWith('tv')) { last = null; $('#scrTbl').innerHTML = ''; run(); } }
   $('#scrList').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.savetmp) { const c = JSON.parse(JSON.stringify(S.tmpScreen)); c.id = 's' + Date.now().toString(36); S.screens.push(c); S.tmpScreen = null; select(c.id); toast('Saved as a screen'); return; }
     if (b.dataset.new) { const n = { id: 's' + Date.now().toString(36), name: 'New screen', filters: [{ f: 'market_cap_basic', op: '>', v: 1 }], cols: ['close', 'change', 'market_cap_basic', 'Perf.1M'], sort: { f: 'market_cap_basic', dir: 'desc' } }; S.screens.push(n); select(n.id); editor.open(); return; }
     select(b.dataset.id);
   });
   $('#scrTbl').addEventListener('click', (e) => {
     const th = e.target.closest('th[data-c]');
     if (th) { const sc = active(); if (sc.sort.f === th.dataset.c) sc.sort.dir = sc.sort.dir === 'desc' ? 'asc' : 'desc'; else sc.sort = { f: th.dataset.c, dir: 'desc' }; save(); run(true); return; }
-    const tr = e.target.closest('tr[data-s]'); if (tr) { show(tr.dataset.s); if (!S.split) go('chart'); else renderTable(); }
+    const tr = e.target.closest('tr[data-s]'); if (tr) { setFlick(active().name, last.rows.map((r) => r.s)); show(tr.dataset.s); if (!S.split) go('chart'); else renderTable(); }
   });
   $('#scrRun').onclick = () => run(true);
   $('#scrEditBtn').onclick = () => editor.open();
   setInterval(() => { const vis = S.split ? S.splitView === 'scr' : S.view === 'scr'; if (vis && !document.hidden && !S.scrActive.startsWith('tv') && !$('#edSheet').classList.contains('open')) run(true); }, 60e3);
   return {
-    enter() { if (!started) { started = true; renderList(); } showPane(); if (!S.scrActive.startsWith('tv')) run(); },
+    enter() { started = true; renderList(); showPane(); if (!S.scrActive.startsWith('tv')) run(); },
     active, run, renderList, renderTable, select,
+    prepare(id, first) { S.scrActive = id; autoFirst = !!first; last = null; save(); if (started) { renderList(); $('#scrTbl').innerHTML = ''; } },
   };
 })();
 
@@ -659,6 +753,7 @@ const editor = (() => {
     const x = sc(); if (!x) return;
     $('#edName').value = x.name;
     $('#edFilters').innerHTML = x.filters.map((f, i) => {
+      if (f.op === 'is') return `<div class="frow" data-i="${i}"><span class="isf">${(FIELDS[f.f] || [f.f])[0]} = ${String(f.v).replace(/</g, '')}</span><button class="rm">×</button></div>`;
       const v = !!VFILTERS[f.f], u = v ? '' : UNITLBL[(FIELDS[f.f] || [0, ''])[1]] || '';
       const ops = v ? [['>', 'Above'], ['<', 'Below']] : [['>', '>'], ['<', '<'], ['between', '↔']];
       return `<div class="frow" data-i="${i}"><select class="fld">${fieldOpts(f.f)}</select><select class="op${v ? ' wide' : ''}">${ops.map(([o, l]) => `<option value="${o}" ${o === f.op ? 'selected' : ''}>${l}</option>`).join('')}</select>` +
@@ -667,7 +762,7 @@ const editor = (() => {
     $('#edCols').innerHTML = Object.entries(FIELDS).map(([k, v]) => `<button data-c="${k}" class="${x.cols.includes(k) ? 'on' : ''}">${v[0]}</button>`).join('');
     $('#edSort').innerHTML = Object.entries(FIELDS).map(([k, v]) => `<option value="${k}" ${k === x.sort.f ? 'selected' : ''}>${v[0]}</option>`).join('');
     $('#edDir').value = x.sort.dir;
-    $('#edDel').style.display = S.screens.length > 1 ? '' : 'none';
+    $('#edDel').style.display = S.scrActive === 'tmp' || S.screens.length > 1 ? '' : 'none';
   }
   $('#edFilters').addEventListener('change', (e) => {
     const row = e.target.closest('.frow'); if (!row) return; const f = sc().filters[+row.dataset.i];
@@ -687,8 +782,8 @@ const editor = (() => {
   function close() { $('#edSheet').classList.remove('open'); save(); scr.renderList(); scr.run(true); }
   $('#edDone').onclick = close;
   $('#edSheet').addEventListener('click', (e) => { if (e.target.id === 'edSheet') close(); });
-  $('#edDup').onclick = () => { const c = JSON.parse(JSON.stringify(sc())); c.id = 's' + Date.now().toString(36); c.name = (c.name + ' copy').slice(0, 24); S.screens.push(c); S.scrActive = c.id; paint(); };
-  $('#edDel').onclick = () => { if (S.screens.length < 2) return; S.screens = S.screens.filter((x) => x.id !== S.scrActive); S.scrActive = S.screens[0].id; close(); };
+  $('#edDup').onclick = () => { const c = JSON.parse(JSON.stringify(sc())); c.id = 's' + Date.now().toString(36); c.name = (S.scrActive === 'tmp' ? c.name : c.name + ' copy').slice(0, 24); S.screens.push(c); S.scrActive = c.id; paint(); };
+  $('#edDel').onclick = () => { if (S.scrActive === 'tmp') S.tmpScreen = null; else { if (S.screens.length < 2) return; S.screens = S.screens.filter((x) => x.id !== S.scrActive); } S.scrActive = S.screens[0].id; close(); };
   return { open() { paint(); $('#edSheet').classList.add('open'); } };
 })();
 
@@ -746,14 +841,96 @@ const BREADTH = [
     ['USI:ADD', 'NYSE adv − dec', 'ADD'], ['USI:ADDQ', 'Nasdaq adv − dec', 'ADDQ'], ['USI:VOLD', 'NYSE up − down vol', 'VOLD'], ['USI:TICK', 'NYSE TICK', 'TICK']]],
   ['Participation', [['AMEX:RSP/AMEX:SPY', 'Equal vs cap weight', 'RSP/SPY']]],
 ];
+const TF = { '1D': 'change', '1W': 'Perf.W', '1M': 'Perf.1M' };
+const BR_BASE = () => ({ markets: ['america'], symbols: { query: { types: ['stock', 'dr'] }, tickers: [] }, options: { lang: 'en' } });
+const EXCH = { left: 'exchange', operation: 'in_range', right: ['NASDAQ', 'NYSE', 'AMEX'] };
+function sessionFrac() {   // share of the regular session gone, New York time (for relative volume)
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())) p[x.type] = x.value;
+  const m = +p.hour * 60 + +p.minute;
+  if (['Sat', 'Sun'].includes(p.weekday) || m < 570 || m >= 960) return 1;
+  return Math.max(0.05, (m - 570) / 390);
+}
+function aggregate(rows, key, f) {
+  const g = {};
+  for (const r of rows) {
+    const k = r[key], v = r[f], c = r.market_cap_basic;
+    if (!k || v == null || !c) continue;
+    const x = g[k] || (g[k] = { name: k, n: 0, cap: 0, w: 0, up: 0, vol: 0, avg: 0 });
+    x.n++; x.cap += c; x.w += c * v; if (v > 0) x.up++;
+    if (r.volume != null && r.average_volume_10d_calc) { x.vol += r.volume; x.avg += r.average_volume_10d_calc; }
+  }
+  const fr = sessionFrac();
+  return Object.values(g).map((x) => ({ name: x.name, n: x.n, perf: x.w / x.cap, up: (x.up / x.n) * 100, rv: x.avg ? x.vol / (x.avg * fr) : null })).sort((a, b) => b.perf - a.perf);
+}
+let brData = cget('breadth'), brBusy = false, brEl = null, brAll = false;
+async function breadthLoad() {
+  if (brBusy) return; brBusy = true;
+  try {
+    const cols = ['name', 'sector', 'industry', 'change', 'Perf.W', 'Perf.1M', 'volume', 'average_volume_10d_calc', 'market_cap_basic', 'close', 'high', 'low', 'SMA50', 'SMA200', 'price_52_week_high', 'price_52_week_low'];
+    const uni = scan('america', { ...BR_BASE(), filter: [EXCH, { left: 'market_cap_basic', operation: 'greater', right: 3e8 }], columns: cols, sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, 4000] });
+    const cnt = (op) => scan('america', { ...BR_BASE(), filter: [EXCH, { left: 'change', operation: op, right: 0 }], columns: ['name'], range: [0, 1] }).then((r) => r.total).catch(() => null);
+    const [u, up, dn] = await Promise.all([uni, cnt('greater'), cnt('less')]);
+    const rows = u.rows.map((r) => r.d);
+    const share = (fn) => { let a = 0, n = 0; for (const r of rows) { const v = fn(r); if (v == null) continue; n++; if (v) a++; } return n ? (a / n) * 100 : null; };
+    const count = (fn) => { let a = 0, ok = 0; for (const r of rows) { const v = fn(r); if (v == null) continue; ok++; if (v) a++; } return ok ? a : null; };
+    const stats = {
+      a50: share((r) => (r.close != null && r.SMA50 != null ? r.close > r.SMA50 : null)),
+      a200: share((r) => (r.close != null && r.SMA200 != null ? r.close > r.SMA200 : null)),
+      hi: count((r) => (r.high != null && r.price_52_week_high != null ? r.high >= r.price_52_week_high * 0.999 : null)),
+      lo: count((r) => (r.low != null && r.price_52_week_low != null ? r.low <= r.price_52_week_low * 1.001 : null)),
+      upU: share((r) => (r.change != null ? r.change > 0 : null)), n: rows.length,
+    };
+    const groups = {};
+    for (const [tf, f] of Object.entries(TF)) groups[tf] = { sec: aggregate(rows, 'sector', f), ind: aggregate(rows, 'industry', f) };
+    brData = { at: Date.now(), up, dn, stats, groups }; cset('breadth', brData); brData.err = '';
+  } catch (e) { brData = Object.assign(brData || {}, { err: e.message }); }
+  brBusy = false; renderBreadth();
+}
+function gRows(list, kind, tf) {
+  const max = Math.max(1, ...list.map((x) => Math.abs(x.perf)));
+  return `<table class="gt"><tr><th>${kind === 'sector' ? 'Sector' : 'Industry'}</th><th>${tf}</th><th>% up</th>${tf === '1D' ? '<th>Rel vol</th>' : ''}</tr>` + list.map((x) =>
+    `<tr data-k="${kind}" data-n="${x.name.replace(/"/g, '&quot;')}"><td class="n">${x.name}</td><td class="r"><span class="pbar" style="width:${Math.round((Math.abs(x.perf) / max) * 36)}px;background:${x.perf >= 0 ? '#26a69a' : '#ef5350'}"></span>${fmt(x.perf, '%')}</td><td class="r">${x.up.toFixed(0)}%</td>${tf === '1D' ? `<td class="r">${x.rv != null ? x.rv.toFixed(2) + '×' : '–'}</td>` : ''}</tr>`).join('') + '</table>';
+}
+function renderBreadth() {
+  if (!brEl) return;
+  const d = brData, tf = S.brTf || '1D';
+  const box = brEl.querySelector('.bdash'); if (!box) return;
+  if (!d || !d.groups) { box.innerHTML = `<div class="sstat ${d && d.err ? 'err' : ''}" style="padding:12px">${d && d.err ? d.err : 'Loading breadth…'}</div>`; return; }
+  const tot = (d.up || 0) + (d.dn || 0), pu = tot ? (d.up / tot) * 100 : d.stats.upU || 0, st = d.stats;
+  const g = d.groups[tf], ind = g.ind.filter((x) => x.n >= 3);
+  box.innerHTML = `<div class="bcard"><div class="adbar"><div style="width:${pu.toFixed(1)}%"></div></div>
+    <div class="adrow"><span class="up">▲ ${d.up != null ? d.up.toLocaleString() : '–'} up</span><span>US stocks today</span><span class="dn">${d.dn != null ? d.dn.toLocaleString() : '–'} down ▼</span></div>
+    <div class="bstats"><div><i>> 50-day</i><b>${st.a50 != null ? st.a50.toFixed(0) + '%' : '–'}</b></div><div><i>> 200-day</i><b>${st.a200 != null ? st.a200.toFixed(0) + '%' : '–'}</b></div><div><i>52w highs</i><b class="up">${st.hi ?? '–'}</b></div><div><i>52w lows</i><b class="dn">${st.lo ?? '–'}</b></div></div></div>
+    <div class="seg" id="brTf">${Object.keys(TF).map((k) => `<button data-tf="${k}" class="${k === tf ? 'on' : ''}">${k}</button>`).join('')}</div>
+    <div class="bgrp">Sectors<em>tap to open with charts</em></div>${gRows(g.sec, 'sector', tf)}
+    <div class="bgrp">Top industries</div>${gRows(ind.slice(0, 8), 'industry', tf)}
+    <div class="bgrp">Worst industries</div>${gRows(ind.slice(-8).reverse(), 'industry', tf)}
+    ${brAll ? `<div class="bgrp">All industries</div>${gRows(ind, 'industry', tf)}` : ''}<button class="morebtn" data-all="1">${brAll ? 'Hide all industries' : `Show all ${ind.length} industries`}</button>
+    <div class="sstat ${d.err ? 'err' : ''}" style="padding:6px 12px">${d.err ? d.err + ' · showing last data · ' : ''}Updated ${hhmm(d.at)} · ${st.n.toLocaleString()} US stocks over $300M · cap-weighted · industries with 3+ stocks${tf === '1D' ? ' · rel vol adjusted for time of day' : ''}</div>`;
+}
+function openGroup(kind, name) {
+  const f = TF[S.brTf || '1D'];
+  S.tmpScreen = { id: 'tmp', name, filters: [{ f: kind, op: 'is', v: name }, { f: 'market_cap_basic', op: '>', v: 0.3 }],
+    cols: ['close', ...new Set([f, 'change']), 'relative_volume_10d_calc', 'market_cap_basic', 'Perf.3M', ...(kind === 'sector' ? ['industry'] : [])], sort: { f, dir: 'desc' } };
+  S.splitView = 'scr'; scr.prepare('tmp', true);
+  if (!S.split) setSplit(true); else go('scr');   // opening the Screener runs the new screen
+}
+setInterval(() => { if (isVis('mkt') && S.mktTab === 'breadth' && !document.hidden) breadthLoad(); }, 60e3);
 function buildBreadth(w) {
+  brEl = w;
   const all = BREADTH.flatMap((g) => g[1]);
-  w.innerHTML = '<div class="bscroll">' + BREADTH.map(([g, items]) => `<div class="bgrp">${g}</div><div class="btiles">` +
+  w.innerHTML = '<div class="bscroll"><div class="bdash"></div><div class="bgrp">Breadth charts<em>tap to chart</em></div>' + BREADTH.map(([g, items]) => `<div class="bgrp">${g}</div><div class="btiles">` +
     items.map(([sym, name, short]) => `<button class="bt" data-s="${sym}"><b>${short}</b><span>${name}</span></button>`).join('') + '</div>').join('') +
     '<div class="bgrp">Latest values</div><div class="bvals"></div></div>';
+  renderBreadth(); breadthLoad();
   embed(w.querySelector('.bvals'), 'market-quotes', { showSymbolLogo: false, largeChartUrl: LINK,
     symbolsGroups: [{ name: 'Breadth', symbols: all.filter((x) => !x[0].includes('/')).map(([sym, , short]) => ({ name: sym, displayName: short })) }] });
-  w.addEventListener('click', (e) => { const b = e.target.closest('.bt'); if (b) { show(b.dataset.s); if (!S.split) go('chart'); } });
+  w.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tf]'); if (t) { S.brTf = t.dataset.tf; save(); renderBreadth(); return; }
+    if (e.target.closest('[data-all]')) { brAll = !brAll; renderBreadth(); return; }
+    const g = e.target.closest('tr[data-k]'); if (g) return openGroup(g.dataset.k, g.dataset.n);
+    const b = e.target.closest('.bt'); if (b) { setFlick(null); show(b.dataset.s); if (!S.split) go('chart'); }
+  });
   markTks();
 }
 let finFor = '';
@@ -763,6 +940,55 @@ function refreshFin() {   // Financials follows the ticker on the chart
   finFor = curSym; $('#finTitle').textContent = base(curSym) + ' · Financials';
   seg.fin.reset(); seg.fin.open(['sum', 'fin', 'prof'].includes(S.finTab) ? S.finTab : 'sum');
 }
+/* ---------- earnings: next 7 days, your watchlist pinned on top ---------- */
+let erEl = null, erBusy = false, erWeek = 0;
+async function earnLoad() {
+  if (erBusy) return; erBusy = true;
+  const now = Math.floor(Date.now() / 1000), a = now - 12 * 3600 + erWeek * 7 * 86400, b = a + 7 * 86400 + 12 * 3600;
+  const cols = ['name', 'description', 'earnings_release_next_date', 'market_cap_basic', 'change', 'earnings_per_share_forecast_next_fq', 'revenue_forecast_next_fq'];
+  const win = { left: 'earnings_release_next_date', operation: 'in_range', right: [a, b] };
+  try {
+    const bare = S.wl.filter((x) => !x.includes(':'));
+    const [all, mine] = await Promise.all([
+      scan('america', { ...BR_BASE(), filter: [EXCH, win, { left: 'market_cap_basic', operation: 'greater', right: 1e9 }], columns: cols, sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, 400] }),
+      bare.length ? scan('america', { ...BR_BASE(), filter: [win, { left: 'name', operation: 'in_range', right: bare }], columns: cols, range: [0, 100] }).catch(() => ({ rows: [] })) : { rows: [] },
+    ]);
+    const d = { at: Date.now(), all: all.rows.map((r) => ({ s: r.s, ...r.d })), mine: mine.rows.map((r) => ({ s: r.s, ...r.d })) };
+    cset('earn' + erWeek, d); renderEarn(d);
+  } catch (e) { renderEarn(cget('earn' + erWeek), e.message); }
+  erBusy = false;
+}
+function eTime(t) {   // before open / after close, from the release time in New York (when TradingView gives one)
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(t * 1000))) p[x.type] = +x.value;
+  const m = p.hour * 60 + p.minute; return m === 0 ? '' : m < 570 ? '<span class="etag">Pre</span>' : m >= 960 ? '<span class="etag">Post</span>' : '';
+}
+function eRow(r, mine) {
+  return `<div class="erow ${mine ? 'mine' : ''}" data-s="${r.s}"><b>${base(r.s)}</b><span class="c">${(r.description || '').replace(/</g, '')}${eTime(r.earnings_release_next_date)}</span>` +
+    `<span class="m">${r.market_cap_basic ? fmt(r.market_cap_basic, 'B') : ''}<i>${r.earnings_per_share_forecast_next_fq != null ? 'EPS ' + r.earnings_per_share_forecast_next_fq.toFixed(2) : ''}${r.revenue_forecast_next_fq != null ? ' · Rev ' + fmt(r.revenue_forecast_next_fq, 'B') : ''}</i></span></div>`;
+}
+function renderEarn(d, err) {
+  if (!erEl) return;
+  const L = erEl.querySelector('.elist'); erEl._order = [];
+  if (!d) { L.innerHTML = `<div class="sstat ${err ? 'err' : ''}" style="padding:12px">${err || 'Loading earnings…'}</div>`; return; }
+  const day = (t) => new Date(t * 1000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const mineSet = new Set(d.mine.map((r) => base(r.s)));
+  let h = `<div class="sstat ${err ? 'err' : ''}" style="padding:6px 12px">${err ? err + ' · last data · ' : ''}Updated ${hhmm(d.at)} · companies over $1B, plus your watchlist</div>`;
+  if (d.mine.length) { h += `<div class="eday">Your watchlist</div>` + d.mine.sort((a, b) => a.earnings_release_next_date - b.earnings_release_next_date).map((r) => { erEl._order.push(r.s); return eRow(r, true).replace('</b>', `</b><span class="c" style="flex:none;width:auto">${day(r.earnings_release_next_date)}</span>`); }).join(''); }
+  const byDay = {};
+  for (const r of d.all) { if (!r.earnings_release_next_date) continue; const k = day(r.earnings_release_next_date); (byDay[k] = byDay[k] || { t: r.earnings_release_next_date, rows: [] }).rows.push(r); }
+  for (const g of Object.values(byDay).sort((a, b) => a.t - b.t)) h += `<div class="eday">${day(g.t)} · ${g.rows.length}</div>` + g.rows.map((r) => { erEl._order.push(r.s); return eRow(r, mineSet.has(base(r.s))); }).join('');
+  if (!d.all.length && !d.mine.length) h += '<div class="sstat" style="padding:12px">No reports found in this window.</div>';
+  L.innerHTML = h;
+}
+function buildEarnings(w) {
+  erEl = w; w.innerHTML = '<div class="seg" id="erSeg" style="position:relative;z-index:3"><button data-w="0" class="on">Next 7 days</button><button data-w="1">Following week</button></div><div class="elist" style="top:44px"></div>';
+  w.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-w]'); if (b) { erWeek = +b.dataset.w; w.querySelectorAll('[data-w]').forEach((x) => x.classList.toggle('on', x === b)); renderEarn(cget('earn' + erWeek)); earnLoad(); return; }
+    const r = e.target.closest('.erow'); if (r) { setFlick('Earnings', w._order); show(r.dataset.s); if (!S.split) go('chart'); }
+  });
+  renderEarn(cget('earn0')); earnLoad();
+}
+
 const lazy = {
   fin: () => segHost('finSeg', 'finHost', {
     sum: buildFinSummary,
@@ -780,7 +1006,7 @@ const lazy = {
     market: (w) => embed(w, 'timeline', { feedMode: 'all_symbols', displayMode: 'regular' }),
     stocks: (w) => embed(w, 'timeline', { feedMode: 'market', market: 'stock', displayMode: 'regular' }),
     cal: (w) => embed(w, 'events', { importanceFilter: '0,1', countryFilter: 'us,eu,gb,cn,jp' }),
-    earn: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'earnings_this_week', showToolbar: !!S.scrTools, largeChartUrl: LINK }),
+    earn: buildEarnings,
   }, 'newsTab'),
 };
 const seg = {};
@@ -791,8 +1017,9 @@ function go(v) {
   save();
   document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'list') renderQuotes();
+  if (v === 'list') { renderWl(); wlLoad(); }
   if (v === 'scr') scr.enter();
+  if (v === 'mkt' && brEl && S.mktTab === 'breadth' && (!brData || Date.now() - brData.at > 60e3)) breadthLoad();
   if (lazy[v] && !seg[v]) { seg[v] = lazy[v](); const k = { scr: 'scrTab', mkt: 'mktTab', news: 'newsTab', fin: 'finTab' }[v]; const first = document.querySelector(`#${v}Seg button`).dataset.k; seg[v].open(S[k] && document.querySelector(`#${v}Seg [data-k="${S[k]}"]`) ? S[k] : first); }
   if (v === 'fin') { if (!finFor) { finFor = curSym; $('#finTitle').textContent = base(curSym) + ' · Financials'; } else refreshFin(); }
 }
