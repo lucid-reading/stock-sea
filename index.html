@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://s3.tradingview.com">
 <link rel="preconnect" href="https://s.tradingview.com">
 <title>Stock Sea</title>
+<script>if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa');</script>
 <style>
 :root{--bg:#000;--line:#1b1c1f;--raise:#111214;--raise2:#1a1b1f;--ink:#e7e8ea;--dim:#868a92;--faint:#4a4d53;--acc:#3d8bff;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -218,6 +219,11 @@ body.split .segrow{margin:4px 6px}
 .bt b{font-size:14px}.bt span{font-size:11px;color:var(--dim)}
 .bt.sel{background:var(--ink);color:#000}.bt.sel span{color:#333}
 .bvals{height:520px;margin:8px 4px 0}
+/* home-screen app: pull up to just under the Dynamic Island, let the tab bar sit into the home-bar zone */
+html.pwa #app{padding-top:max(0px,calc(var(--sat) - 14px))}
+html.pwa .tabs{padding-bottom:max(4px,calc(var(--sab) - 22px))}
+html.pwa body.focus #app{padding-top:0}
+html.pwa #float{bottom:calc(16px + var(--sab))}
 /* colour sheet */
 #sheet{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:flex-end}
 #sheet.open{display:flex}
