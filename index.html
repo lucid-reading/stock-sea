@@ -211,6 +211,12 @@ body.split .segrow{margin:4px 6px}
 .etag{font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:4px;background:#1c1d21;color:var(--dim);margin-left:4px}
 .isf{flex:1;height:36px;display:flex;align-items:center;padding:0 10px;border-radius:8px;background:#000;border:1px solid var(--line);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .slist button.tmp{border:1px dashed #555}
+/* ticker colour picker */
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:6px 2px 4px}
+.swatches button{height:46px;border-radius:12px;border:2px solid transparent;font-size:12px;font-weight:700;color:#000}
+.swatches button.on{border-color:#fff}
+.swatches button.none{background:#1c1d21;color:var(--dim)}
+#wl tr,.tk,.erow,#scrTbl tr{-webkit-touch-callout:none}
 /* breadth */
 .bscroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:12px}
 .bgrp{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:12px 12px 6px}
@@ -315,8 +321,16 @@ html.pwa #float{bottom:calc(16px + var(--sab))}
   <div class="crow"><span>Grid lines</span><button class="tog" data-t="grid"></button></div>
   <div class="crow"><span>Hollow up candles</span><button class="tog" data-t="hollow"></button></div>
   <div class="crow"><span>Log scale</span><button class="tog" data-t="log"></button></div>
+  <div class="lbl">Indicator lines</div>
+  <div class="crow"><span>EMAs (10 · 21 · 200)</span><input type="color" data-c="ema"></div>
+  <div class="crow"><span>SMA 50</span><input type="color" data-c="sma"></div>
+  <div class="crow"><span>VWAP</span><input type="color" data-c="vwap"></div>
 </div></div>
 <div id="toast"></div>
+<div class="sheetbg" id="tkPop"><div class="sheetin" style="padding-bottom:calc(var(--sab) + 14px)">
+  <h3><span id="tkPopName" style="flex:1"></span><button id="tkPopDone">Done</button></h3>
+  <div class="swatches" id="tkSw"></div>
+</div></div>
 <div class="sheetbg" id="edSheet"><div class="sheetin">
   <h3><input id="edName" class="edname" maxlength="24"><button id="edDone">Done</button></h3>
   <div class="lbl">Filters</div><div id="edFilters"></div><button class="addf" id="edAddF">+ Add filter</button>
@@ -340,7 +354,8 @@ const $ = (s) => document.querySelector(s);
 const HOME = location.origin + location.pathname;
 const LINK = HOME + '#chart';   // TradingView widget taps come back here with tvwidgetsymbol=…; if it lands after the #, the page doesn't reload
 const DEF = { sym: 'NVDA', iv: 'D', draw: false, view: 'chart', log: false, vol: true, scrTools: false,
-  col: { theme: 'default', up: '#26a69a', down: '#ef5350', bg: '#000000', grid: true, hollow: false },
+  col: { theme: 'default', up: '#26a69a', down: '#ef5350', bg: '#000000', grid: true, hollow: false, ema: '#f7c948', sma: '#2196f3', vwap: '#9aa0aa' },
+  legendHide: true, tkCol: {},
   wl: ['QQQ', 'SPY', 'IWM', 'NVDA', 'MU', 'SNDK', 'NBIS', 'SHAZ', 'BRUN', 'AGPU', 'QMLS'],
   ind: { e10: true, e21: true, s50: true, e200: false, vwap: false } };
 let S; try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ss:tv') || '{}')); } catch (e) { S = { ...DEF }; }
@@ -381,7 +396,8 @@ const INDS = [
 ];
 const KEEP = 1;   // charts ready either side of the current one (3 live charts; more can crash Safari on older iPhones)
 const pool = new Map(); let uid = 0, cfgKey = '', curSym = '';
-const cfg = () => S.iv + '|' + S.draw + '|' + S.log + '|' + S.vol + '|' + JSON.stringify(S.col) + '|' + INDS.filter((d) => S.ind[d.id]).map((d) => d.id).join(',');
+const cfg = () => S.iv + '|' + S.draw + '|' + S.log + '|' + S.vol + '|' + S.legendHide + '|' + JSON.stringify(S.col) + '|' + INDS.filter((d) => S.ind[d.id]).map((d) => d.id).join(',');
+const lineCol = (id) => (id === 's50' ? S.col.sma : id === 'vwap' ? S.col.vwap : S.col.ema);
 const THEMES = {
   default: { name: 'Classic', up: '#26a69a', down: '#ef5350', bg: '#000000' },
   tv: { name: 'TradingView', up: '#089981', down: '#f23645', bg: '#131722' },
@@ -405,6 +421,7 @@ function overrides() {
     'mainSeriesProperties.hollowCandleStyle.borderUpColor': c.up, 'mainSeriesProperties.hollowCandleStyle.borderDownColor': c.down,
     'mainSeriesProperties.hollowCandleStyle.wickUpColor': c.up, 'mainSeriesProperties.hollowCandleStyle.wickDownColor': c.down,
     'mainSeriesProperties.priceAxisProperties.log': !!S.log,
+    'paneProperties.legendProperties.showLegend': !S.legendHide,
   };
 }
 function make(sym) {
@@ -421,7 +438,8 @@ function make(sym) {
       hide_volume: S.log || !S.vol,
       studies: INDS.filter((d) => S.ind[d.id]).map((d) => d.study),
       overrides: overrides(),
-      studies_overrides: { 'volume.volume.color.0': hexA(S.col.down, 0.5), 'volume.volume.color.1': hexA(S.col.up, 0.5) },
+      studies_overrides: { 'volume.volume.color.0': hexA(S.col.down, 0.5), 'volume.volume.color.1': hexA(S.col.up, 0.5),
+        'moving average exponential.plot.color': S.col.ema, 'moving average.plot.color': S.col.sma, 'vwap.vwap.color': S.col.vwap, 'volume weighted average price.vwap.color': S.col.vwap },
     });
   } catch (e) { box.innerHTML = '<div class="msg">Couldn\'t load TradingView. Check your connection and reopen.</div>'; }
   return pane;
@@ -457,12 +475,13 @@ function step(d) {
 }
 function renderBar() {
   $('#bar').innerHTML = IVS.map(([l, v]) => `<button class="chip ${v === S.iv ? 'on' : ''}" data-iv="${v}">${l}</button>`).join('') +
-    `<span class="sep"></span>` + INDS.map((d) => `<button class="chip ind ${S.ind[d.id] ? 'on' : ''}" style="--c:${d.color}" data-ind="${d.id}">${d.label}</button>`).join('') +
-    `<span class="sep"></span><button class="chip ${S.vol && !S.log ? 'on' : ''}" data-vol="1" ${S.log ? 'style="opacity:.35"' : ''}>Vol</button><button class="chip ${S.log ? 'on' : ''}" data-log="1">Log</button><button class="chip ${S.draw ? 'on' : ''}" data-draw="1">Draw</button><button class="chip" data-colours="1">Colours</button>`;
+    `<span class="sep"></span>` + INDS.map((d) => `<button class="chip ind ${S.ind[d.id] ? 'on' : ''}" style="--c:${lineCol(d.id)}" data-ind="${d.id}">${d.label}</button>`).join('') +
+    `<span class="sep"></span><button class="chip ${S.vol && !S.log ? 'on' : ''}" data-vol="1" ${S.log ? 'style="opacity:.35"' : ''}>Vol</button><button class="chip ${S.log ? 'on' : ''}" data-log="1">Log</button><button class="chip ${S.draw ? 'on' : ''}" data-draw="1">Draw</button><button class="chip" data-colours="1">Colours</button><button class="chip ${S.legendHide ? '' : 'on'}" data-legend="1">Legend</button>`;
 }
 $('#bar').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.colours) return openSheet();
+  if (b.dataset.legend) { S.legendHide = !S.legendHide; save(); renderBar(); show(curSym); return; }
   if (b.dataset.iv) S.iv = b.dataset.iv; else if (b.dataset.ind) S.ind[b.dataset.ind] = !S.ind[b.dataset.ind]; else if (b.dataset.draw) S.draw = !S.draw; else if (b.dataset.log) S.log = !S.log; else if (b.dataset.vol) { if (S.log) return toast('Volume is off in log mode: TradingView\'s free chart flattens it on a log scale.'); S.vol = !S.vol; }
   save(); renderBar(); show(curSym);
 });
@@ -491,7 +510,7 @@ $('#sheet').addEventListener('click', (e) => {
   const p = e.target.closest('.preset'); if (p) { const t = THEMES[p.dataset.p]; Object.assign(S.col, { theme: p.dataset.p, up: t.up, down: t.down, bg: t.bg }); paintSheet(); return; }
   const t = e.target.closest('.tog'); if (t) { if (t.dataset.t === 'log') S.log = !S.log; else S.col[t.dataset.t] = !S.col[t.dataset.t]; paintSheet(); }
 });
-$('#sheet').addEventListener('input', (e) => { const c = e.target.dataset.c; if (c) { S.col[c] = e.target.value; S.col.theme = 'custom'; paintSheet(); } });
+$('#sheet').addEventListener('input', (e) => { const c = e.target.dataset.c; if (c) { S.col[c] = e.target.value; if (!['ema', 'sma', 'vwap'].includes(c)) S.col.theme = 'custom'; paintSheet(); } });
 
 
 
@@ -522,6 +541,17 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
 const cget = (k) => { try { return JSON.parse(localStorage.getItem('ss:c:' + k) || 'null'); } catch (e) { return null; } };
 const cset = (k, v) => { try { localStorage.setItem('ss:c:' + k, JSON.stringify(v)); } catch (e) { /* storage full: skip */ } };
 const hhmm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const tkc = (s) => (S.tkCol || {})[base(s)];
+const tkHTML = (s) => { const c = tkc(s); return c ? `<span style="color:${c}">${base(s)}</span>` : base(s); };
+const SWATCH = ['#ef5350', '#ff9800', '#ffd54f', '#66bb6a', '#26c6da', '#42a5f5', '#7e57c2', '#ec407a', '#ffffff'];
+let tkTarget = '', lpFired = 0;
+function openTkPop(sym) {
+  tkTarget = base(sym); $('#tkPopName').innerHTML = `Colour for ${tkHTML(sym)}`;
+  const cur = tkc(sym);
+  $('#tkSw').innerHTML = SWATCH.map((c) => `<button data-c="${c}" class="${c === cur ? 'on' : ''}" style="background:${c}"></button>`).join('') + `<button data-c="" class="none ${!cur ? 'on' : ''}">None</button>`;
+  $('#tkPop').classList.add('open');
+}
+function repaintTickers() { renderWl(); if (typeof scr !== 'undefined') scr.renderTable(); if (erEl) renderEarn(cget('earn' + erWeek)); }
 const isVis = (v) => (S.split ? S.splitView === v : S.view === v);
 
 /* ---------- WATCHLIST ---------- */
@@ -550,20 +580,20 @@ function renderWl() {
   const ed = $('#wl').classList.contains('editing');
   if (ed) {
     $('#wl').innerHTML = `<div class="sect"><span>Edit watchlist</span><button id="edit">Done</button></div>` +
-      `<div class="tks">${S.wl.map((s, i) => `<div class="tk" data-s="${s}">${base(s)}${i ? `<button class="mv" data-mv="${i}">‹</button>` : ''}<button class="x" data-x="${i}">×</button></div>`).join('')}</div>` +
+      `<div class="tks">${S.wl.map((s, i) => `<div class="tk" data-s="${s}">${tkHTML(s)}${i ? `<button class="mv" data-mv="${i}">‹</button>` : ''}<button class="x" data-x="${i}">×</button></div>`).join('')}</div>` +
       `<div class="addrow"><input id="add" placeholder="Ticker, e.g. TSLA or LSE:BARC" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="addb">Add</button></div>`;
     return;
   }
   const now = Date.now() / 1000, cur = base(curSym);
-  const head = `<div class="wlhead"><span>${wlErr ? (wlData.at ? `<b class="dn">Couldn't update</b> · showing data from ${hhmm(wlData.at)}` : '<b class="dn">' + wlErr + '</b>') : wlData.at ? 'Updated ' + hhmm(wlData.at) + ' · Pre / Post = extended-hours move' : 'Loading…'}</span><button id="edit">Edit</button></div>`;
+  const head = `<div class="wlhead"><span>${wlErr ? (wlData.at ? `<b class="dn">Couldn't update</b> · showing data from ${hhmm(wlData.at)}` : '<b class="dn">' + wlErr + '</b>') : wlData.at ? 'Updated ' + hhmm(wlData.at) + ' · Pre / Post = extended hours · hold a ticker to colour it' : 'Loading…'}</span><button id="edit">Edit</button></div>`;
   const body = S.wl.map((s) => {
     const r = wlData.rows[s] || wlData.rows[base(s)] || {};
     const e = r.earnings_release_next_date, soon = e && e - now < 7 * 86400 && e > now - 86400;
-    return `<tr data-s="${r.s || s}" class="${base(s) === cur ? 'cur' : ''}"><td>${base(s)}</td><td>${fmt(r.close, '$')}</td><td>${fmt(r.change, '%')}</td>` +
+    return `<tr data-s="${r.s || s}" class="${base(s) === cur ? 'cur' : ''}"><td>${tkHTML(s)}</td><td>${fmt(r.change, '%')}</td>` +
       `<td class="${r.premarket_change == null ? 'na' : ''}">${fmt(r.premarket_change, '%')}</td><td class="${r.postmarket_change == null ? 'na' : ''}">${fmt(r.postmarket_change, '%')}</td>` +
       `<td class="${soon ? 'soon' : 't'}">${e ? fmt(e, 'd') : '–'}</td></tr>`;
   }).join('');
-  $('#wl').innerHTML = head + `<div class="tblwrap" style="overflow-x:auto"><table class="tbl"><thead><tr><th>Ticker</th><th>Last</th><th>Day %</th><th>Pre %</th><th>Post %</th><th>Earnings</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  $('#wl').innerHTML = head + `<div class="tblwrap" style="overflow-x:auto"><table class="tbl"><thead><tr><th>Ticker</th><th>Day %</th><th>Pre %</th><th>Post %</th><th>Earnings</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function markTks() {
   const b = base(curSym);
@@ -572,6 +602,23 @@ function markTks() {
   document.querySelectorAll('#wl tr[data-s]').forEach((r) => r.classList.toggle('cur', base(r.dataset.s) === b));
 }
 function addSym() { const s = ($('#add').value || '').toUpperCase().trim(); if (s && !S.wl.includes(s)) { S.wl.push(s); save(); } renderWl(); const a = $('#add'); if (a) a.focus(); }
+$('#tkSw') && $('#tkSw').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.tkCol = S.tkCol || {}; if (b.dataset.c) S.tkCol[tkTarget] = b.dataset.c; else delete S.tkCol[tkTarget];
+  save(); $('#tkPop').classList.remove('open'); repaintTickers();
+});
+$('#tkPopDone').onclick = () => $('#tkPop').classList.remove('open');
+$('#tkPop').addEventListener('click', (e) => { if (e.target.id === 'tkPop') $('#tkPop').classList.remove('open'); });
+/* hold (~0.5 s) any ticker row to colour it — watchlist, screener, earnings */
+(() => {
+  let t = 0, sx = 0, sy = 0;
+  const target = (el) => el && el.closest && el.closest('#wl tr[data-s], #wl .tk, #scrTbl tr[data-s], .erow');
+  document.addEventListener('touchstart', (e) => { const el = target(e.target); if (!el || $('#wl').classList.contains('editing') && !el.classList.contains('tk')) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; clearTimeout(t); t = setTimeout(() => { lpFired = Date.now(); if (navigator.vibrate) navigator.vibrate(10); openTkPop(el.dataset.s); }, 480); }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (Math.abs(e.touches[0].clientX - sx) > 8 || Math.abs(e.touches[0].clientY - sy) > 8) clearTimeout(t); }, { passive: true });
+  document.addEventListener('touchend', () => clearTimeout(t), { passive: true });
+  document.addEventListener('contextmenu', (e) => { const el = target(e.target); if (el) { e.preventDefault(); lpFired = Date.now(); openTkPop(el.dataset.s); } });
+  document.addEventListener('click', (e) => { if (Date.now() - lpFired < 600 && target(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);   // the hold isn't also a tap
+})();
 $('#wl').addEventListener('click', (e) => {
   const t = e.target;
   if (t.id === 'edit') { const was = $('#wl').classList.toggle('editing'); renderWl(); if (!was) { wlLoad(); warm(); } return; }
@@ -700,7 +747,7 @@ const scr = (() => {
     const cols = last.cols.filter((c) => c !== 'name');
     const b = base(curSym);
     $('#scrTbl').innerHTML = `<table class="tbl"><thead><tr><th>Ticker</th>${cols.map((c) => `<th data-c="${c}" class="${sc.sort.f === c ? 's' + (sc.sort.dir === 'asc' ? ' asc' : '') : ''}">${(FIELDS[c] || [c])[0]}</th>`).join('')}</tr></thead><tbody>` +
-      last.rows.map((r) => `<tr data-s="${r.s}" class="${base(r.s) === b ? 'cur' : ''}"><td>${base(r.s)}</td>${cols.map((c) => { const u = (FIELDS[c] || [0, 'n'])[1]; return `<td class="${u === 't' ? 't' : ''}">${fmt(r.d[c], u)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
+      last.rows.map((r) => `<tr data-s="${r.s}" class="${base(r.s) === b ? 'cur' : ''}"><td>${tkHTML(r.s)}</td>${cols.map((c) => { const u = (FIELDS[c] || [0, 'n'])[1]; return `<td class="${u === 't' ? 't' : ''}">${fmt(r.d[c], u)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
   }
   async function run(force) {
     const sc = active(); if (!sc) return; const my = ++seqN;
@@ -969,7 +1016,7 @@ function eTime(t) {   // before open / after close, from the release time in New
   const m = p.hour * 60 + p.minute; return m === 0 ? '' : m < 570 ? '<span class="etag">Pre</span>' : m >= 960 ? '<span class="etag">Post</span>' : '';
 }
 function eRow(r, mine) {
-  return `<div class="erow ${mine ? 'mine' : ''}" data-s="${r.s}"><b>${base(r.s)}</b><span class="c">${(r.description || '').replace(/</g, '')}${eTime(r.earnings_release_next_date)}</span>` +
+  return `<div class="erow ${mine ? 'mine' : ''}" data-s="${r.s}"><b>${tkHTML(r.s)}</b><span class="c">${(r.description || '').replace(/</g, '')}${eTime(r.earnings_release_next_date)}</span>` +
     `<span class="m">${r.market_cap_basic ? fmt(r.market_cap_basic, 'B') : ''}<i>${r.earnings_per_share_forecast_next_fq != null ? 'EPS ' + r.earnings_per_share_forecast_next_fq.toFixed(2) : ''}${r.revenue_forecast_next_fq != null ? ' · Rev ' + fmt(r.revenue_forecast_next_fq, 'B') : ''}</i></span></div>`;
 }
 function renderEarn(d, err) {
