@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
 .sep{flex:none;width:1px;margin:5px 3px;background:var(--line)}
 /* segmented control */
 .seg{display:flex;margin:8px 10px;padding:3px;background:var(--raise);border-radius:10px;flex:none;gap:2px}
-.seg button{flex:1;height:30px;border-radius:8px;color:var(--dim);font-size:13px;font-weight:600}
+.seg button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:30px;border-radius:8px;color:var(--dim);font-size:13px;font-weight:600}
 .seg button.on{background:var(--raise2);color:var(--ink);box-shadow:0 1px 3px #0008}
 /* chart */
 #charts{position:relative;flex:1;min-height:0;background:var(--cbg,#000);overflow:hidden}
@@ -108,6 +108,14 @@ body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
 /* screener drawn at 78% so more fits on a phone */
 .scaler{position:absolute;left:0;top:0;width:calc(100% / .78);height:calc(100% / .78);transform:scale(.78);transform-origin:0 0}
 .scaler .tradingview-widget-container,.scaler .tradingview-widget-container__widget,.scaler iframe{width:100%!important;height:100%!important}
+/* breadth */
+.bscroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:12px}
+.bgrp{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:12px 12px 6px}
+.btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 10px}
+.bt{height:52px;border-radius:10px;background:var(--raise);text-align:left;padding:0 12px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.bt b{font-size:14px}.bt span{font-size:11px;color:var(--dim)}
+.bt.sel{background:var(--ink);color:#000}.bt.sel span{color:#333}
+.bvals{height:520px;margin:8px 4px 0}
 /* colour sheet */
 #sheet{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:flex-end}
 #sheet.open{display:flex}
@@ -128,7 +136,7 @@ body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
 .tog.on{background:#30d158}.tog.on::after{left:23px}
 /* tab bar */
 .tabs{display:flex;flex:none;border-top:1px solid var(--line);background:#050506;padding-bottom:var(--sab)}
-.tabs button{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);font-size:10px;font-weight:600}
+.tabs button{flex:1;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);font-size:10px;font-weight:600}
 .tabs button svg{width:23px;height:23px}
 .tabs button.on{color:var(--ink)}
 @media (orientation:landscape) and (max-height:600px){
@@ -163,6 +171,11 @@ body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
       </div>
     </section>
     <!-- SCREENER -->
+    <section class="view" id="v-fin">
+      <div class="top"><div class="logo"></div><div class="title" id="finTitle">Financials</div></div>
+      <div class="seg" id="finSeg"><button data-k="fin" class="on">Financials</button><button data-k="prof">Profile</button></div>
+      <div class="host" id="finHost"></div>
+    </section>
     <section class="view" id="v-scr">
       <div class="top"><div class="logo"></div><div class="title">Screener</div></div>
       <div class="seg" id="scrSeg"><button data-k="america" class="on">US stocks</button><button data-k="crypto">Crypto</button></div>
@@ -171,7 +184,7 @@ body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
     <!-- MARKETS -->
     <section class="view" id="v-mkt">
       <div class="top"><div class="logo"></div><div class="title">Markets</div></div>
-      <div class="seg" id="mktSeg"><button data-k="movers" class="on">Movers</button><button data-k="stocks">S&amp;P map</button><button data-k="etfs">ETF map</button><button data-k="crypto">Crypto map</button></div>
+      <div class="seg" id="mktSeg"><button data-k="breadth" class="on">Breadth</button><button data-k="movers">Movers</button><button data-k="stocks">S&amp;P</button><button data-k="etfs">ETFs</button><button data-k="crypto">Crypto</button></div>
       <div class="host" id="mktHost"></div>
     </section>
     <!-- NEWS -->
@@ -198,6 +211,7 @@ body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
 <nav class="tabs" id="tabs">
     <button data-v="chart" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 8h-2v8h2M6 8h2v6H6M14 3v18M12 7h4v7h-4zM20 9v8"/></svg>Chart</button>
     <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" stroke-linejoin="round"/></svg>Watchlist</button>
+    <button data-v="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M6 16v-4M10 16V8M14 16v-6M18 16V5"/></svg>Financials</button>
     <button data-v="scr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" stroke-linejoin="round"/></svg>Screener</button>
     <button data-v="mkt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/><rect x="14.5" y="3.5" width="6" height="5" rx="1"/><rect x="14.5" y="10.5" width="6" height="10" rx="1"/><rect x="3.5" y="14.5" width="9" height="6" rx="1"/></svg>Markets</button>
     <button data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6" stroke-linecap="round"/></svg>News</button>
@@ -302,7 +316,7 @@ function show(sym) {
   curSym = S.sym = sym; save(); $('#sym').value = base(sym); $('#fSym').textContent = base(sym);
   const pane = pool.get(sym) || make(sym);
   for (const p of pool.values()) p.classList.toggle('on', p === pane);
-  markTks();
+  markTks(); if (finVisible()) refreshFin();
   clearTimeout(show.t); show.t = setTimeout(warm, 700);
 }
 function wlIndex(sym) { const b = base(sym); return S.wl.findIndex((s) => base(s) === b); }
@@ -387,7 +401,7 @@ function renderWl() {
     `<div class="addrow"><input id="add" placeholder="Ticker, e.g. TSLA or LSE:BARC" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="addb">Add</button></div>`;
   markTks();
 }
-function markTks() { const b = base(curSym); document.querySelectorAll('.tk').forEach((r) => r.classList.toggle('sel', base(r.dataset.s) === b)); }
+function markTks() { const b = base(curSym); document.querySelectorAll('.tk').forEach((r) => r.classList.toggle('sel', base(r.dataset.s) === b)); document.querySelectorAll('.bt').forEach((r) => r.classList.toggle('sel', r.dataset.s === curSym)); }
 let quotesFor = '';
 function renderQuotes() {   // TradingView's live price table for the same list
   const key = S.wl.join(','); if (key === quotesFor) return; quotesFor = key;
@@ -407,12 +421,43 @@ $('#wl').addEventListener('click', (e) => {
 $('#wl').addEventListener('keydown', (e) => { if (e.target.id === 'add' && e.key === 'Enter') addSym(); });
 
 /* ---------- SCREENER / MARKETS / NEWS (built the first time each is opened) ---------- */
+const BREADTH = [
+  ['% of stocks above moving average', [
+    ['INDEX:S5TW', 'S&P 500 > 20d', 'S5TW'], ['INDEX:S5FI', 'S&P 500 > 50d', 'S5FI'], ['INDEX:S5TH', 'S&P 500 > 200d', 'S5TH'],
+    ['INDEX:MMFI', 'All US > 50d', 'MMFI'], ['INDEX:MMTH', 'All US > 200d', 'MMTH'],
+    ['INDEX:NDFI', 'Nasdaq-100 > 50d', 'NDFI'], ['INDEX:NDTH', 'Nasdaq-100 > 200d', 'NDTH']]],
+  ['Advance / decline (live in session)', [
+    ['USI:ADD', 'NYSE adv − dec', 'ADD'], ['USI:ADDQ', 'Nasdaq adv − dec', 'ADDQ'], ['USI:VOLD', 'NYSE up − down vol', 'VOLD'], ['USI:TICK', 'NYSE TICK', 'TICK']]],
+  ['Participation', [['AMEX:RSP/AMEX:SPY', 'Equal vs cap weight', 'RSP/SPY']]],
+];
+function buildBreadth(w) {
+  const all = BREADTH.flatMap((g) => g[1]);
+  w.innerHTML = '<div class="bscroll">' + BREADTH.map(([g, items]) => `<div class="bgrp">${g}</div><div class="btiles">` +
+    items.map(([sym, name, short]) => `<button class="bt" data-s="${sym}"><b>${short}</b><span>${name}</span></button>`).join('') + '</div>').join('') +
+    '<div class="bgrp">Latest values</div><div class="bvals"></div></div>';
+  embed(w.querySelector('.bvals'), 'market-quotes', { showSymbolLogo: false, largeChartUrl: LINK,
+    symbolsGroups: [{ name: 'Breadth', symbols: all.filter((x) => !x[0].includes('/')).map(([sym, , short]) => ({ name: sym, displayName: short })) }] });
+  w.addEventListener('click', (e) => { const b = e.target.closest('.bt'); if (b) { show(b.dataset.s); if (!S.split) go('chart'); } });
+  markTks();
+}
+let finFor = '';
+function finVisible() { return S.split ? S.splitView === 'fin' : S.view === 'fin'; }
+function refreshFin() {   // Financials follows the ticker on the chart
+  if (!seg.fin || finFor === curSym) return;
+  finFor = curSym; $('#finTitle').textContent = base(curSym) + ' · Financials';
+  seg.fin.reset(); seg.fin.open(S.finTab === 'prof' ? 'prof' : 'fin');
+}
 const lazy = {
+  fin: () => segHost('finSeg', 'finHost', {
+    fin: (w) => embed(w, 'financials', { symbol: curSym, displayMode: 'regular', largeChartUrl: LINK }),
+    prof: (w) => embed(w, 'symbol-profile', { symbol: curSym }),
+  }, 'finTab'),
   scr: () => segHost('scrSeg', 'scrHost', {
     america: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'most_capitalized', showToolbar: true, largeChartUrl: LINK }),
     crypto: (w) => embed(w, 'screener', { market: 'crypto', defaultColumn: 'overview', screener_type: 'crypto_mkt', displayCurrency: 'USD', showToolbar: true, largeChartUrl: LINK }),
   }, 'scrTab'),
   mkt: () => segHost('mktSeg', 'mktHost', {
+    breadth: buildBreadth,
     movers: (w) => embed(w, 'hotlists', { dateRange: '1D', exchange: 'US', showChart: true, showSymbolLogo: false, showFloatingTooltip: false, largeChartUrl: LINK }),
     stocks: (w) => embed(w, 'stock-heatmap', { dataSource: 'SPX500', grouping: 'sector', blockSize: 'market_cap_basic', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: LINK, largeChartUrl: LINK }),
     etfs: (w) => embed(w, 'etf-heatmap', { dataSource: 'AllUSEtf', grouping: 'asset_class', blockSize: 'aum', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: LINK, largeChartUrl: LINK }),
@@ -434,7 +479,8 @@ function go(v) {
   document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'list') renderQuotes();
-  if (lazy[v] && !seg[v]) { seg[v] = lazy[v](); const k = { scr: 'scrTab', mkt: 'mktTab', news: 'newsTab' }[v]; const first = document.querySelector(`#${v}Seg button`).dataset.k; seg[v].open(S[k] && document.querySelector(`#${v}Seg [data-k="${S[k]}"]`) ? S[k] : first); }
+  if (lazy[v] && !seg[v]) { seg[v] = lazy[v](); const k = { scr: 'scrTab', mkt: 'mktTab', news: 'newsTab', fin: 'finTab' }[v]; const first = document.querySelector(`#${v}Seg button`).dataset.k; seg[v].open(S[k] && document.querySelector(`#${v}Seg [data-k="${S[k]}"]`) ? S[k] : first); }
+  if (v === 'fin') { if (!finFor) { finFor = curSym; $('#finTitle').textContent = base(curSym) + ' · Financials'; } else refreshFin(); }
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 
