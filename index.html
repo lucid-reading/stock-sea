@@ -77,6 +77,38 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
 #info.open{display:flex}
 #infoHead{flex:none;min-height:80px;border-bottom:1px solid var(--line)}
 #infoHead .tradingview-widget-container,#infoHead .tradingview-widget-container__widget{height:auto}
+/* full-screen chart mode */
+#float{display:none;position:absolute;left:50%;bottom:calc(34px + var(--sab));transform:translateX(-50%);z-index:15;align-items:center;gap:2px;padding:3px;border-radius:14px;background:rgba(20,21,24,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08)}
+#float button{width:38px;height:34px;border-radius:11px;font-size:22px;line-height:1;color:var(--ink);display:grid;place-items:center}
+#float button:active{background:rgba(255,255,255,.1)}
+#float svg{width:19px;height:19px}
+#float span{min-width:58px;text-align:center;font-weight:700;font-size:14px}
+body.focus #v-chart>.top,body.focus #bar,body.focus .tabs{display:none}
+body.focus #float{display:flex}
+body.focus #app{padding-top:0}
+#toast{position:fixed;left:50%;top:calc(var(--sat) + 60px);transform:translateX(-50%);z-index:200;display:none;max-width:88vw;padding:10px 14px;border-radius:12px;background:#1a1b1f;border:1px solid #2a2c31;font-size:13px;line-height:1.35;text-align:center}
+/* split screen: chart + any other tab, drag the bar to resize (top/bottom in portrait, left/right in landscape) */
+#views{--r:.5}
+#divider,#shield{display:none}
+#splitBtn.on{color:var(--ink);background:var(--raise2)}
+body.split #v-chart{transform:none;visibility:visible;pointer-events:auto;z-index:3;bottom:auto;height:calc(var(--r) * 100% - 5px)}
+body.split .view.on:not(#v-chart){top:calc(var(--r) * 100% + 5px)}
+body.split .view:not(#v-chart)>.top{display:none}
+body.split .seg{margin:6px 8px}
+body.split #v-chart>.top .logo{display:none}
+#sym{min-width:64px}
+body.split #divider{display:flex;position:absolute;left:0;right:0;top:calc(var(--r) * 100% - 5px);height:10px;z-index:10;align-items:center;justify-content:center;touch-action:none;background:#000;cursor:row-resize}
+#divider::before{content:"";width:46px;height:5px;border-radius:3px;background:#3a3d44;transition:background .15s}
+#divider::after{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}
+body.dragging #divider::before{background:var(--ink)}
+body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
+@media (orientation:landscape){
+  body.split #v-chart{bottom:0;right:auto;height:auto;width:calc(var(--r) * 100% - 5px)}
+  body.split .view.on:not(#v-chart){top:0;left:calc(var(--r) * 100% + 5px)}
+  body.split #divider{top:0;bottom:0;right:auto;height:auto;left:calc(var(--r) * 100% - 5px);width:10px;cursor:col-resize}
+  #divider::before{width:5px;height:46px}
+  #divider::after{top:0;bottom:0;left:-14px;right:-14px}
+}
 /* colour sheet */
 #sheet{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:flex-end}
 #sheet.open{display:flex}
@@ -115,10 +147,11 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
         <button class="nav" id="prev" aria-label="Previous">‹</button>
         <input id="sym" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
         <button class="nav" id="next" aria-label="Next">›</button>
-        <button class="ibtn" id="infoBtn" aria-label="Company info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01" stroke-linecap="round"/></svg></button>
+        <button class="ibtn" id="splitBtn" aria-label="Split screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 12h16"/></svg></button><button class="ibtn" id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
       <div class="chips" id="bar"></div>
       <div id="charts"><div class="msg" id="cmsg">Loading…</div>
+        <div id="float"><button id="fPrev">‹</button><span id="fSym"></span><button id="fNext">›</button><button id="fExit" aria-label="Exit full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
         <div id="info">
           <div class="top"><button class="ibtn" id="infoClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="title" id="infoTitle"></div></div>
           <div id="infoHead"></div>
@@ -154,7 +187,9 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
       <div class="seg" id="newsSeg"><button data-k="market" class="on">Markets</button><button data-k="stocks">Stocks</button><button data-k="cal">Calendar</button><button data-k="earn">Earnings</button></div>
       <div class="host" id="newsHost"></div>
     </section>
+    <div id="divider" aria-label="Drag to resize"></div>
   </div>
+  <div id="shield"></div>
   <div id="sheet"><div class="in">
   <h3><span>Chart colours</span><button id="sheetDone">Done</button></h3>
   <div class="lbl">Themes</div><div class="presets" id="presets"></div>
@@ -166,6 +201,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
   <div class="crow"><span>Hollow up candles</span><button class="tog" data-t="hollow"></button></div>
   <div class="crow"><span>Log scale</span><button class="tog" data-t="log"></button></div>
 </div></div>
+<div id="toast"></div>
 <nav class="tabs" id="tabs">
     <button data-v="chart" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 8h-2v8h2M6 8h2v6H6M14 3v18M12 7h4v7h-4zM20 9v8"/></svg>Chart</button>
     <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" stroke-linejoin="round"/></svg>Watchlist</button>
@@ -178,8 +214,9 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;padding:
 <script>
 'use strict';
 const $ = (s) => document.querySelector(s);
-const HOME = location.origin + location.pathname;          // widget taps reload this page with ?tvwidgetsymbol=…
-const DEF = { sym: 'NVDA', iv: 'D', draw: false, view: 'chart', log: false,
+const HOME = location.origin + location.pathname;
+const LINK = HOME + '#chart';   // TradingView widget taps come back here with tvwidgetsymbol=…; if it lands after the #, the page doesn't reload
+const DEF = { sym: 'NVDA', iv: 'D', draw: false, view: 'chart', log: false, vol: true,
   col: { theme: 'default', up: '#26a69a', down: '#ef5350', bg: '#000000', grid: true, hollow: false },
   wl: ['QQQ', 'SPY', 'IWM', 'NVDA', 'MU', 'SNDK', 'NBIS', 'SHAZ', 'BRUN', 'AGPU', 'QMLS'],
   ind: { e10: true, e21: true, s50: true, e200: false, vwap: false } };
@@ -220,7 +257,7 @@ const INDS = [
 ];
 const KEEP = 1;   // charts ready either side of the current one (3 live charts; more can crash Safari on older iPhones)
 const pool = new Map(); let uid = 0, cfgKey = '', curSym = '';
-const cfg = () => S.iv + '|' + S.draw + '|' + S.log + '|' + JSON.stringify(S.col) + '|' + INDS.filter((d) => S.ind[d.id]).map((d) => d.id).join(',');
+const cfg = () => S.iv + '|' + S.draw + '|' + S.log + '|' + S.vol + '|' + JSON.stringify(S.col) + '|' + INDS.filter((d) => S.ind[d.id]).map((d) => d.id).join(',');
 const THEMES = {
   default: { name: 'Classic', up: '#26a69a', down: '#ef5350', bg: '#000000' },
   tv: { name: 'TradingView', up: '#089981', down: '#f23645', bg: '#131722' },
@@ -255,8 +292,10 @@ function make(sym) {
       container_id: box.id, autosize: true, symbol: sym, interval: S.iv, timezone: 'exchange', locale: 'en',
       theme: 'dark', style: S.col.hollow ? '9' : '1', toolbar_bg: S.col.bg, backgroundColor: S.col.bg, gridColor: S.col.grid ? 'rgba(255,255,255,0.05)' : hexA(S.col.bg, 0),
       enable_publishing: false, allow_symbol_change: false, save_image: false, withdateranges: false, details: false,
-      hide_top_toolbar: true, hide_legend: false, hide_side_toolbar: !S.draw, hide_volume: false,
-      studies: INDS.filter((d) => S.ind[d.id]).map((d) => d.study),
+      hide_top_toolbar: true, hide_legend: false, hide_side_toolbar: !S.draw,
+      // log scale squashes the built-in volume overlay (it shares the price pane), so in log mode volume is drawn as its own indicator instead
+      hide_volume: S.log || !S.vol,
+      studies: INDS.filter((d) => S.ind[d.id]).map((d) => d.study).concat(S.log && S.vol ? [{ id: 'Volume@tv-basicstudies' }] : []),
       overrides: overrides(),
       studies_overrides: { 'volume.volume.color.0': hexA(S.col.down, 0.5), 'volume.volume.color.1': hexA(S.col.up, 0.5) },
     });
@@ -266,7 +305,7 @@ function make(sym) {
 function show(sym) {
   sym = String(sym || '').toUpperCase().trim(); if (!sym) return;
   if (cfg() !== cfgKey) { for (const p of pool.values()) p.remove(); pool.clear(); cfgKey = cfg(); }
-  curSym = S.sym = sym; save(); $('#sym').value = base(sym);
+  curSym = S.sym = sym; save(); $('#sym').value = base(sym); $('#fSym').textContent = base(sym);
   const pane = pool.get(sym) || make(sym);
   for (const p of pool.values()) p.classList.toggle('on', p === pane);
   markTks(); if (info.isOpen()) info.load();
@@ -286,12 +325,13 @@ function step(d) {
 function renderBar() {
   $('#bar').innerHTML = IVS.map(([l, v]) => `<button class="chip ${v === S.iv ? 'on' : ''}" data-iv="${v}">${l}</button>`).join('') +
     `<span class="sep"></span>` + INDS.map((d) => `<button class="chip ind ${S.ind[d.id] ? 'on' : ''}" style="--c:${d.color}" data-ind="${d.id}">${d.label}</button>`).join('') +
-    `<span class="sep"></span><button class="chip ${S.log ? 'on' : ''}" data-log="1">Log</button><button class="chip ${S.draw ? 'on' : ''}" data-draw="1">Draw</button><button class="chip" data-colours="1">Colours</button>`;
+    `<span class="sep"></span><button class="chip ${S.vol ? 'on' : ''}" data-vol="1">Vol</button><button class="chip ${S.log ? 'on' : ''}" data-log="1">Log</button><button class="chip ${S.draw ? 'on' : ''}" data-draw="1">Draw</button><button class="chip" data-colours="1">Colours</button><button class="chip" data-info="1">Info</button>`;
 }
 $('#bar').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.colours) return openSheet();
-  if (b.dataset.iv) S.iv = b.dataset.iv; else if (b.dataset.ind) S.ind[b.dataset.ind] = !S.ind[b.dataset.ind]; else if (b.dataset.draw) S.draw = !S.draw; else if (b.dataset.log) S.log = !S.log;
+  if (b.dataset.info) return info.open();
+  if (b.dataset.iv) S.iv = b.dataset.iv; else if (b.dataset.ind) S.ind[b.dataset.ind] = !S.ind[b.dataset.ind]; else if (b.dataset.draw) S.draw = !S.draw; else if (b.dataset.log) S.log = !S.log; else if (b.dataset.vol) S.vol = !S.vol;
   save(); renderBar(); show(curSym);
 });
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
@@ -325,7 +365,7 @@ $('#sheet').addEventListener('input', (e) => { const c = e.target.dataset.c; if 
 const info = (() => {
   let shownFor = '', seg = null;
   const builders = {
-    fin: (w) => embed(w, 'financials', { symbol: curSym, displayMode: 'regular', largeChartUrl: HOME }),
+    fin: (w) => embed(w, 'financials', { symbol: curSym, displayMode: 'regular', largeChartUrl: LINK }),
     news: (w) => embed(w, 'timeline', { feedMode: 'symbol', symbol: curSym, displayMode: 'regular' }),
     tech: (w) => embed(w, 'technical-analysis', { symbol: curSym, interval: '1D', showIntervalTabs: true, displayMode: 'single' }),
     prof: (w) => embed(w, 'symbol-profile', { symbol: curSym }),
@@ -343,7 +383,30 @@ const info = (() => {
     },
   };
 })();
-$('#infoBtn').onclick = () => info.open(); $('#infoClose').onclick = () => info.close();
+$('#infoClose').onclick = () => info.close();
+
+/* ---------- full-screen chart: hides every bar; real fullscreen too where the browser allows it ---------- */
+function toast(m, ms = 4200) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), ms); }
+const fsEl = document.documentElement;
+const fsApi = fsEl.requestFullscreen ? 'requestFullscreen' : fsEl.webkitRequestFullscreen ? 'webkitRequestFullscreen' : null;
+const fsNow = () => document.fullscreenElement || document.webkitFullscreenElement;
+const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+function setFocus(on) {
+  if (on && S.split) setSplit(false);
+  document.body.classList.toggle('focus', on); S.focus = on; save();
+  $('#fSym').textContent = base(curSym);
+  if (on && fsApi && !fsNow()) { try { const r = fsEl[fsApi](); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+  if (!on && fsNow()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+  if (on && !standalone && !localStorage.getItem('ss:fsTip')) setTimeout(() => {   // iPhone Safari refuses page fullscreen
+    if (fsNow() || !document.body.classList.contains('focus')) return;
+    localStorage.setItem('ss:fsTip', '1');
+    toast('Safari keeps its own address bar on iPhone. To hide that too: Share → Add to Home Screen, then open Stock Sea from there.', 6500);
+  }, 500);
+}
+$('#fsBtn').onclick = () => setFocus(true);
+$('#fExit').onclick = () => setFocus(false);
+$('#fPrev').onclick = () => step(-1); $('#fNext').onclick = () => step(1);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (!fsNow() && document.body.classList.contains('focus') && fsApi) setFocus(false); });
 
 /* ---------- WATCHLIST ---------- */
 function renderWl() {
@@ -358,7 +421,7 @@ let quotesFor = '';
 function renderQuotes() {   // TradingView's live price table for the same list
   const key = S.wl.join(','); if (key === quotesFor) return; quotesFor = key;
   $('#quotes').style.height = Math.max(260, 90 + S.wl.length * 42) + 'px';
-  embed($('#quotes'), 'market-quotes', { showSymbolLogo: false, largeChartUrl: HOME,
+  embed($('#quotes'), 'market-quotes', { showSymbolLogo: false, largeChartUrl: LINK,
     symbolsGroups: [{ name: 'Watchlist', symbols: S.wl.map((s) => ({ name: s, displayName: base(s) })) }] });
 }
 function addSym() { const s = ($('#add').value || '').toUpperCase().trim(); if (s && !S.wl.includes(s)) { S.wl.push(s); save(); } renderWl(); const a = $('#add'); if (a) a.focus(); }
@@ -368,32 +431,35 @@ $('#wl').addEventListener('click', (e) => {
   if (t.id === 'addb') return addSym();
   if (t.dataset.x != null) { S.wl.splice(+t.dataset.x, 1); save(); renderWl(); return; }
   if (t.dataset.mv != null) { const i = +t.dataset.mv; [S.wl[i - 1], S.wl[i]] = [S.wl[i], S.wl[i - 1]]; save(); renderWl(); return; }
-  const r = t.closest('.tk'); if (r && !$('#wl').classList.contains('editing')) { show(r.dataset.s); go('chart'); }
+  const r = t.closest('.tk'); if (r && !$('#wl').classList.contains('editing')) { show(r.dataset.s); if (!S.split) go('chart'); }
 });
 $('#wl').addEventListener('keydown', (e) => { if (e.target.id === 'add' && e.key === 'Enter') addSym(); });
 
 /* ---------- SCREENER / MARKETS / NEWS (built the first time each is opened) ---------- */
 const lazy = {
   scr: () => segHost('scrSeg', 'scrHost', {
-    america: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'most_capitalized', showToolbar: true, largeChartUrl: HOME }),
-    crypto: (w) => embed(w, 'screener', { market: 'crypto', defaultColumn: 'overview', screener_type: 'crypto_mkt', displayCurrency: 'USD', showToolbar: true, largeChartUrl: HOME }),
+    america: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'most_capitalized', showToolbar: true, largeChartUrl: LINK }),
+    crypto: (w) => embed(w, 'screener', { market: 'crypto', defaultColumn: 'overview', screener_type: 'crypto_mkt', displayCurrency: 'USD', showToolbar: true, largeChartUrl: LINK }),
   }, 'scrTab'),
   mkt: () => segHost('mktSeg', 'mktHost', {
-    movers: (w) => embed(w, 'hotlists', { dateRange: '1D', exchange: 'US', showChart: true, showSymbolLogo: false, showFloatingTooltip: false, largeChartUrl: HOME }),
-    stocks: (w) => embed(w, 'stock-heatmap', { dataSource: 'SPX500', grouping: 'sector', blockSize: 'market_cap_basic', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: HOME, largeChartUrl: HOME }),
-    etfs: (w) => embed(w, 'etf-heatmap', { dataSource: 'AllUSEtf', grouping: 'asset_class', blockSize: 'aum', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: HOME, largeChartUrl: HOME }),
-    crypto: (w) => embed(w, 'crypto-coins-heatmap', { dataSource: 'Crypto', blockSize: 'market_cap_calc', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: HOME, largeChartUrl: HOME }),
+    movers: (w) => embed(w, 'hotlists', { dateRange: '1D', exchange: 'US', showChart: true, showSymbolLogo: false, showFloatingTooltip: false, largeChartUrl: LINK }),
+    stocks: (w) => embed(w, 'stock-heatmap', { dataSource: 'SPX500', grouping: 'sector', blockSize: 'market_cap_basic', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: LINK, largeChartUrl: LINK }),
+    etfs: (w) => embed(w, 'etf-heatmap', { dataSource: 'AllUSEtf', grouping: 'asset_class', blockSize: 'aum', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: LINK, largeChartUrl: LINK }),
+    crypto: (w) => embed(w, 'crypto-coins-heatmap', { dataSource: 'Crypto', blockSize: 'market_cap_calc', blockColor: 'change', hasTopBar: true, isDataSetEnabled: true, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false, symbolUrl: LINK, largeChartUrl: LINK }),
   }, 'mktTab'),
   news: () => segHost('newsSeg', 'newsHost', {
     market: (w) => embed(w, 'timeline', { feedMode: 'all_symbols', displayMode: 'regular' }),
     stocks: (w) => embed(w, 'timeline', { feedMode: 'market', market: 'stock', displayMode: 'regular' }),
     cal: (w) => embed(w, 'events', { importanceFilter: '0,1', countryFilter: 'us,eu,gb,cn,jp' }),
-    earn: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'earnings_this_week', showToolbar: true, largeChartUrl: HOME }),
+    earn: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'earnings_this_week', showToolbar: true, largeChartUrl: LINK }),
   }, 'newsTab'),
 };
 const seg = {};
 function go(v) {
-  S.view = v; save();
+  if (S.split && v === 'chart') return setSplit(false);
+  if (v !== 'chart' && document.body.classList.contains('focus')) setFocus(false);
+  if (S.split) S.splitView = v; else S.view = v;
+  save();
   document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'list') renderQuotes();
@@ -401,13 +467,49 @@ function go(v) {
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 
+/* ---------- split screen ---------- */
+function setSplit(on) {
+  if (on && document.body.classList.contains('focus')) setFocus(false);
+  S.split = on; save();
+  document.body.classList.toggle('split', on); $('#splitBtn').classList.toggle('on', on);
+  go(on ? (S.splitView && S.splitView !== 'chart' ? S.splitView : 'scr') : 'chart');
+}
+$('#splitBtn').onclick = () => setSplit(!S.split);
+const isLand = () => matchMedia('(orientation: landscape)').matches;
+const rKey = () => (isLand() ? 'ratioL' : 'ratioP');   // portrait and landscape keep their own split size
+const applyRatio = () => $('#views').style.setProperty('--r', S[rKey()] || 0.5);
+applyRatio(); matchMedia('(orientation: landscape)').addEventListener('change', applyRatio);
+(() => {
+  const d = $('#divider'); let raf = 0, r = 0.5;
+  d.addEventListener('pointerdown', (e) => { e.preventDefault(); d.setPointerCapture(e.pointerId); document.body.classList.add('dragging'); });
+  d.addEventListener('pointermove', (e) => {
+    if (!document.body.classList.contains('dragging')) return;
+    const b = $('#views').getBoundingClientRect(), land = isLand();
+    r = Math.min(land ? 0.75 : 0.8, Math.max(land ? 0.3 : 0.2, land ? (e.clientX - b.left) / b.width : (e.clientY - b.top) / b.height));
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(() => $('#views').style.setProperty('--r', r.toFixed(4)));
+  });
+  const end = () => { if (!document.body.classList.contains('dragging')) return; document.body.classList.remove('dragging'); S[rKey()] = +r.toFixed(4); save(); };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+  d.addEventListener('dblclick', () => { S[rKey()] = 0.5; applyRatio(); save(); });   // double-tap: back to 50/50
+})();
+
+/* a widget tap that lands in the #part: switch the chart without reloading */
+function symFromUrl() {
+  const m = (location.search + '&' + location.hash).match(/tvwidgetsymbol=([^&#]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+window.addEventListener('hashchange', () => {
+  const s = symFromUrl(); if (!s) return;
+  history.replaceState(null, '', HOME); show(s); if (!S.split) go('chart');
+});
+
 /* ---------- start ---------- */
 renderBar(); renderWl(); document.documentElement.style.setProperty('--cbg', S.col.bg);
-const fromWidget = new URLSearchParams(location.search).get('tvwidgetsymbol');
-if (fromWidget) { history.replaceState(null, '', HOME); S.view = 'chart'; }
+const fromWidget = symFromUrl();
+if (fromWidget) { history.replaceState(null, '', HOME); if (!S.split) S.view = 'chart'; }
 if (window.TradingView) { $('#cmsg').textContent = ''; show(fromWidget || S.sym); }
 else $('#cmsg').textContent = 'Couldn\'t reach TradingView. Check your connection and reload.';
-go(S.view || 'chart');
+if (S.split) setSplit(true); else go(S.view || 'chart');
 </script>
 </body>
 </html>
