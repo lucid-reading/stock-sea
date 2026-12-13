@@ -115,6 +115,64 @@ body.dragging #shield{display:block;position:fixed;inset:0;z-index:999}
 .toolsBtn svg{width:15px;height:15px}
 .toolsBtn.on{background:var(--ink);color:#000}
 body.split .segrow{margin:4px 6px}
+/* own screener */
+.slist{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.slist::-webkit-scrollbar{display:none}
+.slist button{flex:none;height:30px;padding:0 11px;border-radius:9px;background:var(--raise);color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap}
+.slist button.on{background:var(--ink);color:#000}
+.slist .sep2{flex:none;width:1px;background:var(--line);margin:4px 2px}
+#scrOwn{display:flex;flex-direction:column}
+.sstat{flex:none;font-size:11px;color:var(--faint);padding:2px 10px 4px}
+.sstat.err{color:#ef5350}
+.tblwrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tbl{border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;min-width:100%}
+.tbl th{position:sticky;top:0;z-index:2;background:#0a0b0c;color:var(--dim);font-weight:600;font-size:11px;padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.tbl th.s::after{content:" ▾";color:var(--ink)}.tbl th.s.asc::after{content:" ▴"}
+.tbl td{padding:0 8px;height:31px;text-align:right;border-bottom:1px solid #111215}
+.tbl th:first-child,.tbl td:first-child{position:sticky;left:0;text-align:left;background:#000;z-index:1}
+.tbl th:first-child{z-index:3;background:#0a0b0c}
+.tbl td:first-child{font-weight:700;font-size:13px}
+.tbl tr.cur td{background:#14161a}
+.tbl td.t{text-align:left;color:var(--dim);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.up{color:#26a69a}.dn{color:#ef5350}
+.sheetbg{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:flex-end}
+.sheetbg.open{display:flex}
+.sheetin{width:100%;max-height:88%;overflow:auto;background:#111214;border-radius:18px 18px 0 0;padding:12px 14px calc(var(--sab) + 18px)}
+.sheetin h3{margin:2px 0 6px;display:flex;gap:10px;align-items:center}
+.sheetin h3 button{color:var(--acc);font-weight:600;font-size:15px}
+.edname{flex:1;height:38px;background:#000;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:16px;font-weight:700;outline:none}
+.sheetin .lbl{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 7px}
+.hintx{text-transform:none;letter-spacing:0;color:var(--faint);font-weight:500}
+.frow{display:flex;gap:5px;align-items:center;margin-bottom:6px}
+.frow select,.edrow select{flex:1;min-width:0;height:36px;background:#000;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-size:13px;color:var(--ink)}
+.frow select.op{flex:none;width:58px}
+.frow select.op.wide{width:84px}
+.frow input{width:62px;height:36px;background:#000;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-size:13px;outline:none}
+.frow .u{font-size:11px;color:var(--faint);width:16px}
+.frow .rm{width:30px;height:30px;border-radius:50%;background:#23252a;color:var(--dim);flex:none}
+.addf{height:34px;padding:0 12px;border-radius:9px;background:#1c1d21;color:var(--acc);font-weight:600;font-size:13px}
+.colchips{display:flex;flex-wrap:wrap;gap:5px}
+.colchips button{height:30px;padding:0 10px;border-radius:8px;background:#1c1d21;color:var(--dim);font-size:12px;font-weight:600}
+.colchips button.on{background:var(--ink);color:#000}
+.edrow{display:flex;gap:6px}
+.edbtns{display:flex;gap:8px;margin-top:18px}
+.edbtns button{height:36px;padding:0 14px;border-radius:9px;background:#1c1d21;font-weight:600;font-size:13px}
+.edbtns .danger{color:#ef5350}
+#scrTV>.w{position:absolute;inset:0;transform:translate3d(-300vw,0,0);visibility:hidden}
+#scrTV>.w.on{transform:none;visibility:visible}
+/* financial summary */
+.fsum{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 16px}
+.fhead{padding:4px 4px 8px}.fhead b{font-size:17px}.fhead span{color:var(--dim);font-size:12px;margin-left:6px}
+.fnext{margin-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.fnext div{background:var(--raise);border-radius:10px;padding:8px 9px}
+.fnext i{display:block;font-style:normal;color:var(--dim);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.fnext b{display:block;font-size:15px;margin-top:3px}.fnext em{font-style:normal;font-size:11px}
+.ftbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.ftbl th{color:var(--dim);font-weight:600;font-size:10.5px;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.ftbl td{text-align:right;padding:0 4px;height:32px;border-bottom:1px solid #111215;white-space:nowrap}
+.ftbl th:first-child,.ftbl td:first-child{text-align:left}
+.ftbl tr.est td{color:var(--dim);font-style:italic}
+.fnote{color:var(--faint);font-size:10.5px;padding:8px 4px;line-height:1.4}
 /* breadth */
 .bscroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:12px}
 .bgrp{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:12px 12px 6px}
@@ -180,13 +238,16 @@ body.split .segrow{margin:4px 6px}
     <!-- SCREENER -->
     <section class="view" id="v-fin">
       <div class="top"><div class="logo"></div><div class="title" id="finTitle">Financials</div></div>
-      <div class="seg" id="finSeg"><button data-k="fin" class="on">Financials</button><button data-k="prof">Profile</button></div>
+      <div class="seg" id="finSeg"><button data-k="sum" class="on">Summary</button><button data-k="fin">Statements</button><button data-k="prof">Profile</button></div>
       <div class="host" id="finHost"></div>
     </section>
     <section class="view" id="v-scr">
       <div class="top"><div class="logo"></div><div class="title">Screener</div></div>
-      <div class="segrow"><div class="seg" id="scrSeg"><button data-k="america" class="on">US stocks</button><button data-k="crypto">Crypto</button></div><button class="toolsBtn" id="scrTools" aria-label="Show or hide screener filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg><span>Filters</span></button></div>
-      <div class="host" id="scrHost"></div>
+      <div class="segrow"><div class="slist" id="scrList"></div><button class="toolsBtn" id="scrRun" aria-label="Refresh">↻</button><button class="toolsBtn" id="scrEditBtn">Edit</button></div>
+      <div class="host" id="scrHost">
+        <div class="w on" id="scrOwn"><div class="sstat" id="scrStat"></div><div class="tblwrap" id="scrTbl"></div></div>
+        <div class="w" id="scrTV"></div>
+      </div>
     </section>
     <!-- MARKETS -->
     <section class="view" id="v-mkt">
@@ -215,6 +276,13 @@ body.split .segrow{margin:4px 6px}
   <div class="crow"><span>Log scale</span><button class="tog" data-t="log"></button></div>
 </div></div>
 <div id="toast"></div>
+<div class="sheetbg" id="edSheet"><div class="sheetin">
+  <h3><input id="edName" class="edname" maxlength="24"><button id="edDone">Done</button></h3>
+  <div class="lbl">Filters</div><div id="edFilters"></div><button class="addf" id="edAddF">+ Add filter</button>
+  <div class="lbl">Columns <span class="hintx">tap to show / hide</span></div><div class="colchips" id="edCols"></div>
+  <div class="lbl">Sort by</div><div class="edrow"><select id="edSort"></select><select id="edDir"><option value="desc">High → low</option><option value="asc">Low → high</option></select></div>
+  <div class="edbtns"><button id="edDup">Duplicate</button><button id="edDel" class="danger">Delete screen</button></div>
+</div></div>
 <nav class="tabs" id="tabs">
     <button data-v="chart" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 8h-2v8h2M6 8h2v6H6M14 3v18M12 7h4v7h-4zM20 9v8"/></svg>Chart</button>
     <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" stroke-linejoin="round"/></svg>Watchlist</button>
@@ -323,7 +391,7 @@ function show(sym) {
   curSym = S.sym = sym; save(); $('#sym').value = base(sym); $('#fSym').textContent = base(sym);
   const pane = pool.get(sym) || make(sym);
   for (const p of pool.values()) p.classList.toggle('on', p === pane);
-  markTks(); if (finVisible()) refreshFin();
+  markTks(); if (finVisible()) refreshFin(); if (typeof scr !== 'undefined' && (S.split ? S.splitView === 'scr' : S.view === 'scr')) scr.renderTable();
   clearTimeout(show.t); show.t = setTimeout(warm, 700);
 }
 function wlIndex(sym) { const b = base(sym); return S.wl.findIndex((s) => base(s) === b); }
@@ -428,6 +496,247 @@ $('#wl').addEventListener('click', (e) => {
 $('#wl').addEventListener('keydown', (e) => { if (e.target.id === 'add' && e.key === 'Enter') addSym(); });
 
 /* ---------- SCREENER / MARKETS / NEWS (built the first time each is opened) ---------- */
+/* ================= TradingView scanner (the data feed behind its screener) ================= */
+const SCAN = (m) => `https://scanner.tradingview.com/${m}/scan`;
+const badF = new Set((() => { try { return JSON.parse(localStorage.getItem('ss:badf') || '[]'); } catch (e) { return []; } })());
+const keepBad = () => { try { localStorage.setItem('ss:badf', JSON.stringify([...badF])); } catch (e) {} };
+function clean(b) {
+  b.columns = b.columns.filter((c) => !badF.has(c));
+  if (b.filter) b.filter = b.filter.filter((f) => !badF.has(f.left) && !(typeof f.right === 'string' && badF.has(f.right)));
+  if (b.sort && badF.has(b.sort.sortBy)) delete b.sort;
+  return b;
+}
+async function post(market, b) {
+  let r;
+  try { r = await fetch(SCAN(market), { method: 'POST', body: JSON.stringify(b) }); }
+  catch (e) { const er = new Error(navigator.onLine ? 'TradingView\'s data feed refused this site' : 'You\'re offline'); er.blocked = true; throw er; }
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { ok: r.ok && j && Array.isArray(j.data), j, status: r.status };
+}
+/* any field TradingView doesn't know is found, remembered and dropped, so one bad field never breaks a screen */
+async function scan(market, body) {
+  let b = clean(JSON.parse(JSON.stringify(body)));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await post(market, b);
+    if (res.ok) return { cols: b.columns, total: res.j.totalCount, rows: res.j.data.map((x) => { const d = {}; b.columns.forEach((c, k) => (d[c] = x.d[k])); return { s: x.s, d }; }) };
+    const fields = new Set([...b.columns, ...(b.filter || []).map((f) => f.left), ...(b.filter || []).map((f) => f.right).filter((x) => typeof x === 'string'), b.sort && b.sort.sortBy].filter(Boolean));
+    const msg = String((res.j && (res.j.error || res.j.message)) || 'HTTP ' + res.status);
+    const named = [...fields].filter((f) => msg.includes(f));
+    if (named.length) named.forEach((f) => badF.add(f));
+    else {   // error didn't name the field: test each one on its own
+      const probe = [...fields].filter((f) => f !== 'name');
+      const out = await Promise.all(probe.map((f) => post(market, { symbols: { tickers: ['NASDAQ:AAPL'] }, columns: [f] }).then((x) => [f, x.ok]).catch(() => [f, true])));
+      out.filter((x) => !x[1]).forEach((x) => badF.add(x[0]));
+      if (!out.some((x) => !x[1])) throw new Error(msg);
+    }
+    keepBad(); b = clean(b);
+  }
+  throw new Error('TradingView rejected the request');
+}
+
+/* field catalogue: u = unit for display / filter input */
+const FIELDS = {
+  description: ['Company', 't'], close: ['Price', '$'], change: ['Chg %', '%'], volume: ['Volume', 'M'],
+  relative_volume_10d_calc: ['Rel vol', 'x'], average_volume_10d_calc: ['Avg vol 10d', 'M'], market_cap_basic: ['Mkt cap', 'B'],
+  'Perf.W': ['1W %', '%'], 'Perf.1M': ['1M %', '%'], 'Perf.3M': ['3M %', '%'], 'Perf.6M': ['6M %', '%'], 'Perf.YTD': ['YTD %', '%'], 'Perf.Y': ['1Y %', '%'],
+  total_revenue_qoq_growth_fq: ['Rev QoQ %', '%'], earnings_per_share_diluted_qoq_growth_fq: ['EPS QoQ %', '%'],
+  total_revenue_yoy_growth_ttm: ['Rev YoY TTM %', '%'], earnings_per_share_diluted_yoy_growth_ttm: ['EPS YoY TTM %', '%'],
+  gross_margin_ttm: ['Gross mgn %', 'p'], operating_margin_ttm: ['Op mgn %', 'p'], net_margin_ttm: ['Net mgn %', 'p'],
+  price_earnings_ttm: ['P/E', 'x'], price_sales_current: ['P/S', 'x'], float_shares_outstanding_current: ['Float', 'M'],
+  RSI: ['RSI', 'n'], earnings_release_next_date: ['Next earnings', 'd'], sector: ['Sector', 't'], industry: ['Industry', 't'],
+};
+const VFILTERS = { above50: 'Price vs 50-day avg', above200: 'Price vs 200-day avg' };
+const MULT = { B: 1e9, M: 1e6 };
+const UNITLBL = { B: '$B', M: 'M', '%': '%', p: '%', $: '$', x: '×', n: '', d: '' };
+function fmt(v, u) {
+  if (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) return '–';
+  if (u === 't') return String(v);
+  if (u === '%') return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${Math.abs(v) < 10 ? v.toFixed(1) : v.toFixed(0)}%</span>`;
+  if (u === 'p') return v.toFixed(1) + '%';
+  if (u === '$') return v < 1 ? v.toFixed(4) : v.toFixed(2);
+  if (u === 'B' || u === 'M') { const a = Math.abs(v); return a >= 1e12 ? (v / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (v / 1e9).toFixed(1) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : String(Math.round(v)); }
+  if (u === 'x') return v.toFixed(v >= 100 ? 0 : 1);
+  if (u === 'n') return v.toFixed(0);
+  if (u === 'd') { const d = new Date(v * 1000); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  return String(v);
+}
+
+/* ================= own screener: saved screens, columns, filters, sort ================= */
+const DEF_SCREENS = [
+  { id: 'lead', name: 'Leaders', filters: [{ f: 'market_cap_basic', op: '>', v: 1 }, { f: 'above50', op: '>' }, { f: 'above200', op: '>' }, { f: 'average_volume_10d_calc', op: '>', v: 0.5 }, { f: 'Perf.3M', op: '>', v: 20 }],
+    cols: ['close', 'change', 'Perf.3M', 'market_cap_basic', 'total_revenue_qoq_growth_fq', 'earnings_per_share_diluted_qoq_growth_fq', 'gross_margin_ttm', 'relative_volume_10d_calc'], sort: { f: 'Perf.3M', dir: 'desc' } },
+  { id: 'move', name: 'Movers', filters: [{ f: 'change', op: '>', v: 4 }, { f: 'relative_volume_10d_calc', op: '>', v: 1.5 }, { f: 'market_cap_basic', op: '>', v: 0.3 }],
+    cols: ['close', 'change', 'relative_volume_10d_calc', 'volume', 'market_cap_basic', 'sector'], sort: { f: 'change', dir: 'desc' } },
+  { id: 'grow', name: 'Growth', filters: [{ f: 'total_revenue_qoq_growth_fq', op: '>', v: 15 }, { f: 'earnings_per_share_diluted_qoq_growth_fq', op: '>', v: 15 }, { f: 'market_cap_basic', op: '>', v: 0.5 }],
+    cols: ['close', 'change', 'total_revenue_qoq_growth_fq', 'earnings_per_share_diluted_qoq_growth_fq', 'gross_margin_ttm', 'market_cap_basic', 'Perf.3M'], sort: { f: 'total_revenue_qoq_growth_fq', dir: 'desc' } },
+];
+if (!Array.isArray(S.screens) || !S.screens.length) S.screens = JSON.parse(JSON.stringify(DEF_SCREENS));
+if (!S.scrActive) S.scrActive = S.screens[0].id;
+const scr = (() => {
+  let tvBuilt = {}, last = null, busy = false, timer = 0, started = false, cache = {};
+  const active = () => S.screens.find((x) => x.id === S.scrActive);
+  function body(sc) {
+    const filter = [{ left: 'exchange', operation: 'in_range', right: ['NASDAQ', 'NYSE', 'AMEX'] }];
+    for (const f of sc.filters) {
+      if (VFILTERS[f.f]) { filter.push({ left: 'close', operation: f.op === '<' ? 'less' : 'greater', right: f.f === 'above50' ? 'SMA50' : 'SMA200' }); continue; }
+      if (!FIELDS[f.f] || f.v === '' || f.v == null || isNaN(+f.v)) continue;
+      const m = MULT[FIELDS[f.f][1]] || 1;
+      if (f.op === 'between') { if (f.v2 !== '' && f.v2 != null && !isNaN(+f.v2)) filter.push({ left: f.f, operation: 'in_range', right: [+f.v * m, +f.v2 * m] }); }
+      else filter.push({ left: f.f, operation: f.op === '<' ? 'less' : 'greater', right: +f.v * m });
+    }
+    return { markets: ['america'], symbols: { query: { types: ['stock', 'dr'] }, tickers: [] }, options: { lang: 'en' },
+      filter, columns: ['name', ...sc.cols], sort: { sortBy: sc.sort.f, sortOrder: sc.sort.dir }, range: [0, 150] };
+  }
+  function renderList() {
+    $('#scrList').innerHTML = S.screens.map((x) => `<button data-id="${x.id}" class="${x.id === S.scrActive ? 'on' : ''}">${x.name.replace(/</g, '')}</button>`).join('') +
+      `<button data-new="1">＋</button><span class="sep2"></span><button data-id="tv" class="${S.scrActive === 'tv' ? 'on' : ''}">TradingView</button><button data-id="tvc" class="${S.scrActive === 'tvc' ? 'on' : ''}">Crypto</button>`;
+    $('#scrEditBtn').style.display = $('#scrRun').style.display = S.scrActive.startsWith('tv') ? 'none' : '';
+  }
+  function showPane() {
+    const tv = S.scrActive.startsWith('tv');
+    $('#scrOwn').classList.toggle('on', !tv); $('#scrTV').classList.toggle('on', tv);
+    if (tv && !tvBuilt[S.scrActive]) {
+      const w = document.createElement('div'); w.className = 'w on'; w.style.inset = '0'; $('#scrTV').appendChild(w);
+      embed(w, 'screener', S.scrActive === 'tvc'
+        ? { market: 'crypto', defaultColumn: 'overview', screener_type: 'crypto_mkt', displayCurrency: 'USD', showToolbar: true, largeChartUrl: LINK }
+        : { market: 'america', defaultColumn: 'overview', defaultScreen: 'most_capitalized', showToolbar: true, largeChartUrl: LINK });
+      tvBuilt[S.scrActive] = w;
+    }
+    for (const [k, w] of Object.entries(tvBuilt)) w.classList.toggle('on', k === S.scrActive);
+  }
+  function renderTable() {
+    const sc = active(); if (!sc || !last) return;
+    const cols = last.cols.filter((c) => c !== 'name');
+    const b = base(curSym);
+    $('#scrTbl').innerHTML = `<table class="tbl"><thead><tr><th>Ticker</th>${cols.map((c) => `<th data-c="${c}" class="${sc.sort.f === c ? 's' + (sc.sort.dir === 'asc' ? ' asc' : '') : ''}">${(FIELDS[c] || [c])[0]}</th>`).join('')}</tr></thead><tbody>` +
+      last.rows.map((r) => `<tr data-s="${r.s}" class="${base(r.s) === b ? 'cur' : ''}"><td>${base(r.s)}</td>${cols.map((c) => { const u = (FIELDS[c] || [0, 'n'])[1]; return `<td class="${u === 't' ? 't' : ''}">${fmt(r.d[c], u)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>';
+  }
+  async function run(force) {
+    const sc = active(); if (!sc || busy) return;
+    const key = JSON.stringify(body(sc));
+    if (!force && cache[key] && Date.now() - cache[key].at < 60e3) { last = cache[key].res; renderTable(); stat(); return; }
+    busy = true; $('#scrStat').className = 'sstat'; $('#scrStat').textContent = 'Loading…';
+    try {
+      last = await scan('america', body(sc)); cache[key] = { at: Date.now(), res: last };
+      if (sc.id === S.scrActive) { renderTable(); stat(); }
+    } catch (e) {
+      $('#scrStat').className = 'sstat err';
+      $('#scrStat').textContent = e.blocked ? e.message + ' — use the TradingView chip for now.' : 'Error: ' + e.message;
+    }
+    busy = false;
+  }
+  function stat() {
+    const dropped = [...badF].filter((f) => FIELDS[f]).map((f) => FIELDS[f][0]);
+    $('#scrStat').className = 'sstat';
+    $('#scrStat').textContent = `${last.total.toLocaleString()} matches · showing ${last.rows.length} · ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` + (dropped.length ? ` · not available: ${dropped.join(', ')}` : '');
+  }
+  function select(id) { S.scrActive = id; save(); renderList(); showPane(); if (!id.startsWith('tv')) { last = null; $('#scrTbl').innerHTML = ''; run(); } }
+  $('#scrList').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.new) { const n = { id: 's' + Date.now().toString(36), name: 'New screen', filters: [{ f: 'market_cap_basic', op: '>', v: 1 }], cols: ['close', 'change', 'market_cap_basic', 'Perf.1M'], sort: { f: 'market_cap_basic', dir: 'desc' } }; S.screens.push(n); select(n.id); editor.open(); return; }
+    select(b.dataset.id);
+  });
+  $('#scrTbl').addEventListener('click', (e) => {
+    const th = e.target.closest('th[data-c]');
+    if (th) { const sc = active(); if (sc.sort.f === th.dataset.c) sc.sort.dir = sc.sort.dir === 'desc' ? 'asc' : 'desc'; else sc.sort = { f: th.dataset.c, dir: 'desc' }; save(); run(true); return; }
+    const tr = e.target.closest('tr[data-s]'); if (tr) { show(tr.dataset.s); if (!S.split) go('chart'); else renderTable(); }
+  });
+  $('#scrRun').onclick = () => run(true);
+  $('#scrEditBtn').onclick = () => editor.open();
+  setInterval(() => { const vis = S.split ? S.splitView === 'scr' : S.view === 'scr'; if (vis && !document.hidden && !S.scrActive.startsWith('tv') && !$('#edSheet').classList.contains('open')) run(true); }, 60e3);
+  return {
+    enter() { if (!started) { started = true; renderList(); } showPane(); if (!S.scrActive.startsWith('tv')) run(); },
+    active, run, renderList, renderTable, select,
+  };
+})();
+
+/* ---------- screen editor ---------- */
+const editor = (() => {
+  const sc = () => scr.active();
+  const fieldOpts = (sel) => Object.entries(VFILTERS).map(([k, l]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${l}</option>`).join('') +
+    Object.entries(FIELDS).filter(([, v]) => !['t', 'd'].includes(v[1])).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v[0]}</option>`).join('');
+  function paint() {
+    const x = sc(); if (!x) return;
+    $('#edName').value = x.name;
+    $('#edFilters').innerHTML = x.filters.map((f, i) => {
+      const v = !!VFILTERS[f.f], u = v ? '' : UNITLBL[(FIELDS[f.f] || [0, ''])[1]] || '';
+      const ops = v ? [['>', 'Above'], ['<', 'Below']] : [['>', '>'], ['<', '<'], ['between', '↔']];
+      return `<div class="frow" data-i="${i}"><select class="fld">${fieldOpts(f.f)}</select><select class="op${v ? ' wide' : ''}">${ops.map(([o, l]) => `<option value="${o}" ${o === f.op ? 'selected' : ''}>${l}</option>`).join('')}</select>` +
+        (v ? '' : `<input class="v" inputmode="decimal" value="${f.v ?? ''}">${f.op === 'between' ? `<input class="v2" inputmode="decimal" value="${f.v2 ?? ''}">` : ''}<span class="u">${u}</span>`) + `<button class="rm">×</button></div>`;
+    }).join('');
+    $('#edCols').innerHTML = Object.entries(FIELDS).map(([k, v]) => `<button data-c="${k}" class="${x.cols.includes(k) ? 'on' : ''}">${v[0]}</button>`).join('');
+    $('#edSort').innerHTML = Object.entries(FIELDS).map(([k, v]) => `<option value="${k}" ${k === x.sort.f ? 'selected' : ''}>${v[0]}</option>`).join('');
+    $('#edDir').value = x.sort.dir;
+    $('#edDel').style.display = S.screens.length > 1 ? '' : 'none';
+  }
+  $('#edFilters').addEventListener('change', (e) => {
+    const row = e.target.closest('.frow'); if (!row) return; const f = sc().filters[+row.dataset.i];
+    if (e.target.classList.contains('fld')) { f.f = e.target.value; f.op = '>'; delete f.v2; if (VFILTERS[f.f]) delete f.v; paint(); }
+    else if (e.target.classList.contains('op')) { f.op = e.target.value; paint(); }
+  });
+  $('#edFilters').addEventListener('input', (e) => {
+    const row = e.target.closest('.frow'); if (!row) return; const f = sc().filters[+row.dataset.i];
+    if (e.target.classList.contains('v')) f.v = e.target.value.replace(',', '.'); if (e.target.classList.contains('v2')) f.v2 = e.target.value.replace(',', '.');
+  });
+  $('#edFilters').addEventListener('click', (e) => { if (e.target.classList.contains('rm')) { sc().filters.splice(+e.target.closest('.frow').dataset.i, 1); paint(); } });
+  $('#edAddF').onclick = () => { sc().filters.push({ f: 'Perf.1M', op: '>', v: '' }); paint(); };
+  $('#edCols').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const x = sc(), c = b.dataset.c; x.cols = x.cols.includes(c) ? x.cols.filter((y) => y !== c) : [...x.cols, c]; paint(); });
+  $('#edSort').onchange = () => { sc().sort.f = $('#edSort').value; };
+  $('#edDir').onchange = () => { sc().sort.dir = $('#edDir').value; };
+  $('#edName').oninput = () => { sc().name = $('#edName').value.trim() || 'Screen'; };
+  function close() { $('#edSheet').classList.remove('open'); save(); scr.renderList(); scr.run(true); }
+  $('#edDone').onclick = close;
+  $('#edSheet').addEventListener('click', (e) => { if (e.target.id === 'edSheet') close(); });
+  $('#edDup').onclick = () => { const c = JSON.parse(JSON.stringify(sc())); c.id = 's' + Date.now().toString(36); c.name = (c.name + ' copy').slice(0, 24); S.screens.push(c); S.scrActive = c.id; paint(); };
+  $('#edDel').onclick = () => { if (S.screens.length < 2) return; S.screens = S.screens.filter((x) => x.id !== S.scrActive); S.scrActive = S.screens[0].id; close(); };
+  return { open() { paint(); $('#edSheet').classList.add('open'); } };
+})();
+
+/* ================= simple financials: last quarters QoQ + next-quarter estimates ================= */
+const finCache = {};
+async function finData(sym) {
+  const hit = finCache[sym]; if (hit && Date.now() - hit.at < 600e3) return hit.d;
+  const cols = ['name', 'description', 'total_revenue_fq', 'total_revenue_fq_h', 'gross_profit_fq_h', 'earnings_per_share_diluted_fq_h',
+    'earnings_per_share_forecast_next_fq', 'revenue_forecast_next_fq', 'earnings_release_next_date', 'earnings_release_date'];
+  const ex = sym.includes(':') ? sym.split(':')[0] : '';
+  const us = !ex || ['NASDAQ', 'NYSE', 'AMEX', 'BATS', 'NYSEARCA', 'OTC'].includes(ex);
+  const b = ex ? { symbols: { tickers: [sym] }, columns: cols }
+    : { markets: ['america'], symbols: { query: { types: ['stock', 'dr', 'fund'] }, tickers: [] }, filter: [{ left: 'name', operation: 'equal', right: base(sym) }], columns: cols, sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, 1] };
+  const res = await scan(us ? 'america' : 'global', b);
+  const d = res.rows[0] ? res.rows[0].d : null;
+  finCache[sym] = { at: Date.now(), d }; return d;
+}
+const pct = (a, b) => (a != null && b != null && b > 0 ? (a / b - 1) * 100 : null);
+const money = (v) => fmt(v, 'B');
+async function buildFinSummary(w) {
+  const sym = curSym;
+  w.innerHTML = `<div class="fsum"><div class="fnote">Loading ${base(sym)}…</div></div>`;
+  let d;
+  try { d = await finData(sym); }
+  catch (e) { w.innerHTML = `<div class="fsum"><div class="fnote">${e.message}. The Statements tab still works.</div></div>`; return; }
+  if (sym !== curSym) return;
+  if (!d) { w.innerHTML = `<div class="fsum"><div class="fnote">No financials for ${base(sym)} (indexes, breadth and some ETFs have none).</div></div>`; return; }
+  let rev = Array.isArray(d.total_revenue_fq_h) ? d.total_revenue_fq_h.slice() : [];
+  let gp = Array.isArray(d.gross_profit_fq_h) ? d.gross_profit_fq_h.slice() : [];
+  let eps = Array.isArray(d.earnings_per_share_diluted_fq_h) ? d.earnings_per_share_diluted_fq_h.slice() : [];
+  // newest first; flip if TradingView sent oldest first
+  if (rev.length > 1 && d.total_revenue_fq != null && rev[rev.length - 1] === d.total_revenue_fq && rev[0] !== d.total_revenue_fq) { rev.reverse(); gp.reverse(); eps.reverse(); }
+  const N = Math.min(8, Math.max(rev.length, eps.length));
+  const rep = d.earnings_release_date ? new Date(d.earnings_release_date * 1000) : null;
+  const lbl = (i) => { if (!rep) return i ? `Q−${i}` : 'Latest'; const t = new Date(rep); t.setMonth(t.getMonth() - 3 * i); return (i ? '~' : '') + t.toLocaleDateString('en-GB', { month: 'short' }) + " '" + String(t.getFullYear()).slice(2); };
+  const nE = d.earnings_per_share_forecast_next_fq, nR = d.revenue_forecast_next_fq;
+  const nd = d.earnings_release_next_date ? fmt(d.earnings_release_next_date, 'd') : '–';
+  let rows = `<tr class="est"><td>Next (est.)</td><td>${nR != null ? money(nR) : '–'}</td><td>${fmt(pct(nR, rev[0]), '%')}</td><td>${nE != null ? nE.toFixed(2) : '–'}</td><td>${fmt(pct(nE, eps[0]), '%')}</td><td>–</td></tr>`;
+  for (let i = 0; i < N; i++) {
+    const gm = rev[i] && gp[i] != null ? (gp[i] / rev[i]) * 100 : null;
+    rows += `<tr><td>${lbl(i)}</td><td>${rev[i] != null ? money(rev[i]) : '–'}</td><td>${fmt(pct(rev[i], rev[i + 1]), '%')}</td><td>${eps[i] != null ? eps[i].toFixed(2) : '–'}</td><td>${eps[i + 1] != null && eps[i + 1] <= 0 && eps[i] != null ? '<span style="color:#4a4d53">n/m</span>' : fmt(pct(eps[i], eps[i + 1]), '%')}</td><td>${gm != null ? gm.toFixed(1) + '%' : '–'}</td></tr>`;
+  }
+  w.innerHTML = `<div class="fsum"><div class="fhead"><b>${base(sym)}</b><span>${(d.description || '').replace(/</g, '')}</span>
+    <div class="fnext"><div><i>Next report</i><b>${nd}</b></div><div><i>EPS est.</i><b>${nE != null ? nE.toFixed(2) : '–'}</b><em>${pct(nE, eps[0]) != null ? fmt(pct(nE, eps[0]), '%') + ' QoQ' : ''}</em></div><div><i>Revenue est.</i><b>${nR != null ? money(nR) : '–'}</b><em>${pct(nR, rev[0]) != null ? fmt(pct(nR, rev[0]), '%') + ' QoQ' : ''}</em></div></div></div>
+    <table class="ftbl"><thead><tr><th>Quarter</th><th>Revenue</th><th>QoQ</th><th>EPS</th><th>QoQ</th><th>Gross mgn</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="fnote">QoQ = vs the previous quarter. Quarters are labelled by report month (the latest is exact, earlier ones approximate). EPS is diluted; "n/m" means the previous quarter was a loss. Estimates are analyst consensus via TradingView.</div></div>`;
+}
+
 const BREADTH = [
   ['% of stocks above moving average', [
     ['INDEX:S5TW', 'S&P 500 > 20d', 'S5TW'], ['INDEX:S5FI', 'S&P 500 > 50d', 'S5FI'], ['INDEX:S5TH', 'S&P 500 > 200d', 'S5TH'],
@@ -452,17 +761,14 @@ function finVisible() { return S.split ? S.splitView === 'fin' : S.view === 'fin
 function refreshFin() {   // Financials follows the ticker on the chart
   if (!seg.fin || finFor === curSym) return;
   finFor = curSym; $('#finTitle').textContent = base(curSym) + ' · Financials';
-  seg.fin.reset(); seg.fin.open(S.finTab === 'prof' ? 'prof' : 'fin');
+  seg.fin.reset(); seg.fin.open(['sum', 'fin', 'prof'].includes(S.finTab) ? S.finTab : 'sum');
 }
 const lazy = {
   fin: () => segHost('finSeg', 'finHost', {
+    sum: buildFinSummary,
     fin: (w) => embed(w, 'financials', { symbol: curSym, displayMode: 'regular', largeChartUrl: LINK }),
     prof: (w) => embed(w, 'symbol-profile', { symbol: curSym }),
   }, 'finTab'),
-  scr: () => segHost('scrSeg', 'scrHost', {
-    america: (w) => embed(w, 'screener', { market: 'america', defaultColumn: 'overview', defaultScreen: 'most_capitalized', showToolbar: !!S.scrTools, largeChartUrl: LINK }),
-    crypto: (w) => embed(w, 'screener', { market: 'crypto', defaultColumn: 'overview', screener_type: 'crypto_mkt', displayCurrency: 'USD', showToolbar: !!S.scrTools, largeChartUrl: LINK }),
-  }, 'scrTab'),
   mkt: () => segHost('mktSeg', 'mktHost', {
     breadth: buildBreadth,
     movers: (w) => embed(w, 'hotlists', { dateRange: '1D', exchange: 'US', showChart: true, showSymbolLogo: false, showFloatingTooltip: false, largeChartUrl: LINK }),
@@ -486,16 +792,11 @@ function go(v) {
   document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'list') renderQuotes();
+  if (v === 'scr') scr.enter();
   if (lazy[v] && !seg[v]) { seg[v] = lazy[v](); const k = { scr: 'scrTab', mkt: 'mktTab', news: 'newsTab', fin: 'finTab' }[v]; const first = document.querySelector(`#${v}Seg button`).dataset.k; seg[v].open(S[k] && document.querySelector(`#${v}Seg [data-k="${S[k]}"]`) ? S[k] : first); }
   if (v === 'fin') { if (!finFor) { finFor = curSym; $('#finTitle').textContent = base(curSym) + ' · Financials'; } else refreshFin(); }
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
-$('#scrTools').classList.toggle('on', !!S.scrTools);
-$('#scrTools').onclick = () => {   // reload the screeners with or without TradingView's filter bar
-  S.scrTools = !S.scrTools; save(); $('#scrTools').classList.toggle('on', S.scrTools);
-  if (seg.scr) { seg.scr.reset(); seg.scr.open(S.scrTab || 'america'); }
-  if (seg.news) { seg.news.reset(); seg.news.open(S.newsTab || 'market'); }
-};
 
 /* ---------- split screen ---------- */
 function setSplit(on) {
